@@ -7,6 +7,8 @@
 
 <section
     class="fmb-phase-card {{ $phaseDone ? 'is-done' : '' }} {{ $phase->id === $currentPhaseId ? 'is-current' : '' }}"
+    data-phase-id="{{ $phase->id }}"
+    data-flip-id="phase-{{ $phase->id }}"
     style="--phase-color: {{ \App\Focus\Palette::hex($phase->color) }}; --phase-tint: {{ \App\Focus\Palette::tint($phase->color) }};"
     wire:key="fmb-phase-{{ $phase->id }}"
 >

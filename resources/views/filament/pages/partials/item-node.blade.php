@@ -15,6 +15,7 @@
     @if ($tint !== null) style="--fmb-tint: {{ $tint }}; --fmb-ink: {{ $ink }};" @endif
     x-data="{ open: true }"
     wire:key="fmb-item-{{ $item->id }}"
+    data-flip-id="admin-item-{{ $item->id }}"
 >
     <div class="fmb-row">
         <button type="button" class="fmb-handle" aria-label="Arrastrar para reordenar o anidar">⠿</button>

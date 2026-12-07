@@ -4,9 +4,9 @@ Dashboard personal de enfoque, self-hosted y en español. Un monitor fijo (lands
 muestra el roadmap de aprendizaje, el paso actual, el progreso y un temporizador de enfoque.
 Se controla por VNC o desde otro equipo de la LAN.
 
-**Estado:** Fases 1–4 completadas (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente;
-modelo de datos y servicio del árbol; panel completo; `/focus` con GridStack, timer flotante,
-frases y sincronización). 64 tests Pest en verde. Queda la fase 5: animaciones GSAP y pulido visual.
+**Estado:** completo (fases 1–5). Docker + Laravel 13 + Filament 5 + SQLite persistente; modelo y
+servicio del árbol; panel completo; `/focus` con GridStack, timer flotante, frases, sincronización
+y animaciones GSAP. **65 tests Pest en verde**.
 
 ## Stack
 
@@ -106,6 +106,28 @@ sesión: si no has entrado, te redirige al login y luego vuelve a `/focus`.
   agua, 5 minutos.» con «Sí, hecho», «10 min más» y «Descansar».
 - El estado vive en `focus_sessions` en el servidor: recargar o abrir `/focus` en otro equipo
   muestra el mismo timer. `/focus` se sincroniza cada ~10 s con `wire:poll`.
+## Animaciones y accesibilidad
+
+- GSAP core + **SplitText** para revelar las frases palabra a palabra; se desvanecen a los ~12 s y
+  se renuevan en los momentos definidos (inicio de bloque, paso/fase completada, intervalo).
+- **Conteo animado** del porcentaje y llenado de barras.
+- El check “rebota” al marcar y las fases completadas emiten un brillo breve.
+- **Flip** en el árbol al reordenar en Filament y al actualizar el roadmap de `/focus`; entrada
+  escalonada de fases y plegado animado en el editor.
+- Todo respeta `prefers-reduced-motion` con `gsap.matchMedia()` y CSS; con reducción de movimiento
+  no hay animaciones ni SplitText.
+- Nada de movimiento en bucle: el timer es el único ritmo constante.
+- Figtree está empaquetada localmente; ningún CDN en producción.
+
+## Calidad
+
+- `vendor/bin/pest`: 65 tests, 235 aserciones.
+- `vendor/bin/pint --dirty` para estilo.
+- Verificado en Chrome real a 1920×1080 y 1080×1920: layout, tema claro/oscuro, edición y guardado,
+  drag del timer, recarga con timer activo, “Tiempo cumplido”, “10 min más”, teclado y drag & drop
+  del árbol.
+- Healthcheck `/up`, build multi-stage y persistencia en `./data`.
+
 ## Docker: decisiones
 
 - **serversideup/php:8.4-fpm-nginx**: imagen multi-arch (amd64/arm64), NGINX + PHP-FPM ya

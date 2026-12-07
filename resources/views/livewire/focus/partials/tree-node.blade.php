@@ -4,7 +4,7 @@
         $nodePartial = ! $nodeDone && $node->isPartiallyDone();
         $nodeProgress = $node->progress();
     @endphp
-    <li class="fmb-leaf {{ $nodeDone ? 'is-done' : '' }} {{ $node->id === $currentStepId ? 'is-current' : '' }}" wire:key="fmb-tree-{{ $node->id }}">
+    <li class="fmb-leaf {{ $nodeDone ? 'is-done' : '' }} {{ $node->id === $currentStepId ? 'is-current' : '' }}" wire:key="fmb-tree-{{ $node->id }}" data-flip-id="leaf-{{ $node->id }}">
         <div class="fmb-leaf-row">
             <button
                 type="button"

@@ -3,6 +3,7 @@
     class="fmb-focus {{ $editingLayout ? 'is-editing' : '' }}"
     data-layouts="{{ json_encode($layouts, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) }}"
     data-timezone="{{ config('app.timezone') }}"
+    data-show-full-tree="{{ $showFullTree ? '1' : '0' }}"
     @if (! $editingLayout) wire:poll.10s="refreshState" @endif
 >
     <header class="fmb-topbar">
@@ -219,7 +220,7 @@
         <div class="grid-stack-item" gs-id="quotes" data-widget="quotes">
             <div class="grid-stack-item-content fmb-widget fmb-widget-quotes">
                 <span class="fmb-widget-drag widget-drag" aria-hidden="true">⠿</span>
-                <figure class="fmb-quote" wire:key="fmb-quote-{{ $quote?->id ?? 'none' }}" data-quote-block>
+                <figure class="fmb-quote" wire:key="fmb-quote-{{ $quote?->id ?? 'none' }}" data-quote-block data-quote-id="{{ $quote?->id ?? 'none' }}">
                     @if ($quote !== null)
                         <blockquote data-quote-text>{{ $quote->text }}</blockquote>
                         @if ($quote->author !== null)

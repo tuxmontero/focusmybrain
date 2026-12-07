@@ -54,6 +54,11 @@ class ItemTree extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('openFocus')
+                ->label('Abrir /focus')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->url(url('/focus'))
+                ->openUrlInNewTab(),
             Action::make('addPhase')
                 ->label('Añadir fase')
                 ->icon(Heroicon::OutlinedPlus)

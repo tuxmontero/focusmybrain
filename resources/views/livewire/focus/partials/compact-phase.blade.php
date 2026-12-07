@@ -6,6 +6,8 @@
 
 <div
     class="fmb-phase-compact {{ $phaseDone ? 'is-done' : '' }} {{ $phase->id === $currentPhaseId ? 'is-current' : '' }}"
+    data-phase-id="{{ $phase->id }}"
+    data-flip-id="compact-{{ $phase->id }}"
     style="--phase-color: {{ \App\Focus\Palette::hex($phase->color) }}; --phase-tint: {{ \App\Focus\Palette::tint($phase->color) }};"
     wire:key="fmb-compact-{{ $phase->id }}"
 >

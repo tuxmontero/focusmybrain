@@ -2,9 +2,11 @@ import { GridStack } from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
 import { gsap } from 'gsap';
 import { Draggable } from 'gsap/Draggable';
+import { Flip } from 'gsap/Flip';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(Draggable, InertiaPlugin);
+gsap.registerPlugin(Draggable, Flip, InertiaPlugin, SplitText);
 
 const WIDGETS = ['now', 'progress', 'week', 'clock', 'roadmap', 'parking', 'quotes'];
 const TIMER_MARGIN = 16;
@@ -58,6 +60,29 @@ function cellHeightFor(value) {
     return Math.max(48, Math.round(available / rows));
 }
 
+function restoreGridStyles() {
+    if (!grid) {
+        return;
+    }
+
+    grid.el.style.setProperty('--gs-column-width', `${100 / grid.getColumn()}%`);
+
+    const cellHeight = grid.opts?.cellHeight;
+    const cellHeightUnit = grid.opts?.cellHeightUnit ?? 'px';
+
+    if (cellHeight !== undefined) {
+        grid.el.style.setProperty('--gs-cell-height', `${cellHeight}${cellHeightUnit}`);
+    }
+
+    grid.engine?.nodes?.forEach((node) => {
+        if (node.el) {
+            grid._writePosAttr?.(node.el, node);
+        }
+    });
+
+    grid._updateContainerHeight?.();
+}
+
 function applyLayout(targetOrientation = orientation) {
     if (!grid) {
         return;
@@ -106,6 +131,8 @@ function applyLayout(targetOrientation = orientation) {
     document.querySelectorAll('[data-widget-toggle]').forEach((button) => {
         button.setAttribute('aria-pressed', hidden.has(button.dataset.widgetToggle) ? 'false' : 'true');
     });
+
+    restoreGridStyles();
 }
 
 function syncLayoutFromGrid() {
@@ -523,6 +550,280 @@ function isTypingTarget(target) {
         && (target.matches('input, textarea, select') || target.isContentEditable);
 }
 
+/* Animaciones ------------------------------------------------------------- */
+let motionEnabled = true;
+const motionMedia = gsap.matchMedia();
+
+motionMedia.add('(prefers-reduced-motion: reduce)', () => {
+    motionEnabled = false;
+});
+
+motionMedia.add('(prefers-reduced-motion: no-preference)', () => {
+    motionEnabled = true;
+});
+
+let lastPercent = null;
+let lastQuoteId = null;
+let quoteSplit = null;
+let quoteFade = null;
+let quoteFaded = false;
+let treeFlipState = null;
+let treeInitialized = false;
+let lastFullTree = null;
+let phaseDoneIds = new Set();
+let phaseTrackerInitialized = false;
+const barWidths = new WeakMap();
+
+function animatePercent() {
+    const element = document.querySelector('.fmb-pct-number');
+
+    if (!element) {
+        return;
+    }
+
+    const target = Number.parseInt(element.textContent, 10) || 0;
+
+    if (!motionEnabled) {
+        element.textContent = String(target);
+        lastPercent = target;
+
+        return;
+    }
+
+    if (lastPercent === target) {
+        return;
+    }
+
+    const start = lastPercent ?? 0;
+    lastPercent = target;
+    const proxy = { value: start };
+
+    gsap.to(proxy, {
+        value: target,
+        duration: 0.9,
+        ease: 'power2.out',
+        onUpdate() {
+            element.textContent = String(Math.round(proxy.value));
+        },
+        onComplete() {
+            element.textContent = String(target);
+        },
+    });
+}
+
+function animateBars() {
+    document.querySelectorAll('.fmb-progress-bar i, .fmb-phase-bar i').forEach((bar) => {
+        const target = Number.parseFloat(bar.style.width) || 0;
+        const previous = barWidths.get(bar) ?? 0;
+
+        barWidths.set(bar, target);
+
+        if (!motionEnabled || previous === target) {
+            return;
+        }
+
+        gsap.fromTo(
+            bar,
+            { width: `${previous}%` },
+            { width: `${target}%`, duration: 0.7, ease: 'power2.out' },
+        );
+    });
+}
+
+function animatePhaseGlow() {
+    const cards = Array.from(
+        document.querySelectorAll('.fmb-phase-card[data-phase-id], .fmb-phase-compact[data-phase-id]'),
+    );
+    const nextDone = new Set();
+
+    cards.forEach((card) => {
+        const id = card.dataset.phaseId;
+        const isDone = card.classList.contains('is-done');
+
+        if (isDone) {
+            nextDone.add(id);
+        }
+
+        if (phaseTrackerInitialized && motionEnabled && isDone && !phaseDoneIds.has(id)) {
+            gsap.fromTo(
+                card,
+                { boxShadow: '0 0 0 0 rgba(129, 201, 149, 0)' },
+                {
+                    boxShadow: '0 0 0 5px rgba(129, 201, 149, 0.32)',
+                    yoyo: true,
+                    repeat: 1,
+                    duration: 0.45,
+                    ease: 'power2.out',
+                },
+            );
+
+            gsap.fromTo(
+                card,
+                { scale: 1 },
+                { scale: 1.008, yoyo: true, repeat: 1, duration: 0.22, ease: 'power2.out' },
+            );
+        }
+    });
+
+    phaseDoneIds = nextDone;
+    phaseTrackerInitialized = true;
+}
+
+function animateQuote() {
+    const block = document.querySelector('[data-quote-block]');
+
+    if (!block) {
+        return;
+    }
+
+    const quoteId = block.dataset.quoteId;
+
+    if (quoteId === lastQuoteId) {
+        if (quoteFaded) {
+            const currentText = block.querySelector('[data-quote-text]');
+
+            if (currentText) {
+                gsap.set(currentText, { opacity: 0.18 });
+            }
+        }
+
+        return;
+    }
+
+    lastQuoteId = quoteId;
+    quoteFaded = false;
+
+    const text = block.querySelector('[data-quote-text]');
+
+    if (!text) {
+        return;
+    }
+
+    quoteSplit?.revert?.();
+    quoteSplit = null;
+    quoteFade?.kill();
+    quoteFade = null;
+    gsap.set(text, { opacity: 1 });
+
+    if (!motionEnabled) {
+        return;
+    }
+
+    quoteSplit = SplitText.create(text, { type: 'words', wordsClass: 'fmb-quote-word' });
+
+    gsap.from(quoteSplit.words, {
+        opacity: 0,
+        y: 10,
+        rotateX: -22,
+        stagger: 0.035,
+        duration: 0.45,
+        ease: 'power2.out',
+    });
+
+    quoteFade = gsap.to(text, {
+        opacity: 0.18,
+        duration: 1.2,
+        delay: 12,
+        ease: 'power1.inOut',
+        onComplete() {
+            quoteFaded = true;
+        },
+    });
+}
+
+function captureTreeFlip() {
+    if (!motionEnabled || editing) {
+        return;
+    }
+
+    const root = focusRoot();
+
+    if (!root) {
+        return;
+    }
+
+    const nodes = root.querySelectorAll(
+        '.fmb-phase-card, .fmb-phase-compact, .fmb-leaf',
+    );
+
+    if (nodes.length > 0) {
+        treeFlipState = Flip.getState(nodes);
+    }
+}
+
+function playTreeFlip() {
+    if (!treeFlipState) {
+        return;
+    }
+
+    const state = treeFlipState;
+    treeFlipState = null;
+
+    if (motionEnabled) {
+        Flip.from(state, {
+            duration: 0.38,
+            ease: 'power2.out',
+            absolute: true,
+            nested: true,
+        });
+    }
+}
+
+function animateTreeEntrance() {
+    const root = focusRoot();
+
+    if (!root || !motionEnabled) {
+        return;
+    }
+
+    const fullTree = root.dataset.showFullTree === '1';
+    const tree = document.querySelector('.fmb-widget-roadmap');
+
+    if (!tree) {
+        return;
+    }
+
+    const cards = tree.querySelectorAll('.fmb-phase-card, .fmb-phase-compact');
+
+    if (!treeInitialized) {
+        treeInitialized = true;
+        lastFullTree = fullTree;
+
+        gsap.from(cards, {
+            opacity: 0,
+            y: 8,
+            stagger: 0.035,
+            duration: 0.45,
+            ease: 'power2.out',
+        });
+
+        return;
+    }
+
+    if (lastFullTree !== fullTree) {
+        lastFullTree = fullTree;
+
+        gsap.from(cards, {
+            opacity: 0,
+            y: 6,
+            stagger: 0.025,
+            duration: 0.35,
+            ease: 'power2.out',
+        });
+    }
+}
+
+function animateCheckBounce(target) {
+    if (!motionEnabled || !target) {
+        return;
+    }
+
+    gsap.fromTo(
+        target,
+        { scale: 1 },
+        { scale: 1.16, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' },
+    );
+}
 /* Livewire lifecycle ------------------------------------------------------ */
 function refreshAfterMorph() {
     const root = focusRoot();
@@ -545,6 +846,12 @@ function refreshAfterMorph() {
     initTimerDrag();
     updateTimer();
     updateClock();
+    animatePercent();
+    animateBars();
+    animatePhaseGlow();
+    animateQuote();
+    animateTreeEntrance();
+    playTreeFlip();
 }
 
 function initFocus() {
@@ -590,12 +897,21 @@ function initFocus() {
     initTimerDrag();
     updateTimer();
     updateClock();
+    animatePercent();
+    animateBars();
+    animatePhaseGlow();
+    animateQuote();
+    animateTreeEntrance();
 
     document.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target : null;
 
         if (!target) {
             return;
+        }
+
+        if (target.closest('.fmb-widget-roadmap, .fmb-widget-now')) {
+            captureTreeFlip();
         }
 
         if (target.closest('[data-layout-save]')) {
@@ -633,6 +949,14 @@ function initFocus() {
     });
 
     document.addEventListener('pointerdown', unlockAudio, { once: true });
+
+    document.addEventListener('pointerdown', (event) => {
+        const target = event.target instanceof Element
+            ? event.target.closest('.fmb-check, .fmb-bigcheck')
+            : null;
+
+        animateCheckBounce(target);
+    }, true);
 
     window.addEventListener('resize', () => {
         orientation = currentOrientation();
@@ -692,7 +1016,6 @@ function initFocus() {
     });
 }
 
-window.fmbFocus = { startEditing, stopEditing, applyLayout, toggleWidget, getGrid: () => grid };
 
 document.addEventListener('DOMContentLoaded', initFocus);
 document.addEventListener('livewire:init', () => {
