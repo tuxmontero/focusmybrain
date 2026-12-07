@@ -1,0 +1,180 @@
+# focusmybrain
+
+Dashboard personal de enfoque, self-hosted y en español. Un monitor fijo (landscape o vertical)
+muestra el roadmap de aprendizaje, el paso actual, el progreso y un temporizador de enfoque.
+Se controla por VNC o desde otro equipo de la LAN.
+
+**Estado:** Fase 1 completada (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente).
+Las fases 2–5 (modelo de datos, panel, `/focus` y animaciones) se implementan a continuación.
+
+## Stack
+
+| Pieza | Versión |
+|---|---|
+| Laravel | 13.45 (PHP 8.4 en producción) |
+| Filament | 5.12 (Livewire 4) |
+| Base de datos | SQLite |
+| Frontend | Blade + Livewire + Alpine + Tailwind 4 + Vite |
+| Animación | GSAP 3.15 (SplitText, Flip, Draggable) |
+| Layout | GridStack + SortableJS |
+| Tests | Pest 5 |
+
+## Arranque rápido
+
+```bash
+cp .env.example .env
+# edita PUID/PGID si tu usuario no es 1000:1000 y, opcionalmente, ADMIN_EMAIL/ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+- Panel: <http://localhost:8080/admin>
+- Login inicial: `ADMIN_EMAIL` (por defecto `admin@focusmybrain.local`).
+- Si `ADMIN_PASSWORD` está vacío, la primera vez se genera una contraseña y se muestra
+  **una sola vez** en los logs:
+
+```bash
+docker compose logs focusmybrain | grep -A1 "Contraseña generada"
+```
+
+Para restablecerla más tarde:
+
+```bash
+docker compose exec focusmybrain php artisan focus:ensure-admin --reset
+```
+
+Si `ADMIN_PASSWORD` sigue vacío, se generará otra y se mostrará en la salida.
+
+Cambiar el puerto: `APP_PORT=9090` y `APP_URL=http://localhost:9090` en `.env`, después
+`docker compose up -d`.
+
+## Docker: decisiones
+
+- **serversideup/php:8.4-fpm-nginx**: imagen multi-arch (amd64/arm64), NGINX + PHP-FPM ya
+  configurados para Laravel, usuario no-root para la app, healthcheck y entrypoints extensibles.
+  Se descartó FrankenPHP por simplicidad operativa en Raspberry Pi y por el soporte nativo de
+  NGINX/PHP-FPM, más predecible para `wire:poll`.
+- **Multi-stage**: Node compila Vite; Composer instala `vendor` sin dev; el runtime sólo lleva
+  lo necesario. `ext-intl` se instala en runtime porque Filament 5 la requiere.
+- **El contenedor arranca como root sólo durante el entrypoint** para mapear `PUID/PGID`,
+  crear la SQLite, aplicar migraciones y ajustar permisos. PHP-FPM y NGINX corren como
+  `www-data`.
+- **Sin volúmenes con nombre**. Persistencia por bind mounts:
+
+| Host | Contenedor | Contenido |
+|---|---|---|
+| `./data/database` | `/data/database` | `database.sqlite` |
+| `./data/storage` | `/var/www/html/storage/app` | clave de app y archivos |
+| `./data/logs` | `/var/www/html/storage/logs` | logs de Laravel |
+
+Las sesiones y la caché viven en SQLite (`SESSION_DRIVER=database`,
+`CACHE_STORE=database`), así que recrear el contenedor no cierra la sesión del kiosko.
+
+### Permisos
+
+El entrypoint hace `chown -R PUID:PGID` sobre `./data`. Si ves errores de escritura:
+
+```bash
+id -u   # normalmente 1000
+id -g
+# ajusta PUID/PGID en .env y recrea:
+docker compose up -d
+sudo chown -R 1000:1000 data   # si hiciera falta
+```
+
+En hosts con SELinux, añade `:Z` a los bind mounts de `docker-compose.yml`.
+
+## Backup y restauración
+
+La SQLite debe copiarse en frío para evitar un snapshot a medias:
+
+```bash
+docker compose stop
+cp -a data "focusmybrain-backup-$(date +%F)"
+docker compose start
+```
+
+Restaurar:
+
+```bash
+docker compose stop
+rm -rf data
+cp -a focusmybrain-backup-2026-12-07 data
+docker compose start
+```
+
+Incluye `data/storage/app-key` en el backup: sin ella se pierden los datos cifrados por Laravel
+(no la SQLite en sí).
+
+## Actualizar
+
+```bash
+cp -a data "focusmybrain-backup-$(date +%F)"
+docker compose stop
+git pull
+docker compose up -d --build
+docker compose logs -f focusmybrain
+```
+
+El entrypoint vuelve a ejecutar migraciones, enlaces y cachés de forma idempotente.
+
+## Operación
+
+```bash
+docker compose ps
+docker compose logs -f focusmybrain
+docker compose exec focusmybrain php artisan about
+docker compose exec focusmybrain php artisan migrate:status
+```
+
+Healthcheck: `GET /up` (200). El compose lo consulta cada 20 s.
+
+## Tests
+
+Con PHP 8.3+ y Composer en local:
+
+```bash
+composer install
+npm install
+vendor/bin/pest
+vendor/bin/pint --dirty
+```
+
+Los tests usan SQLite en memoria (`phpunit.xml`), no tocan `./data`.
+
+## Kiosko en Raspberry Pi
+
+Apunta Chromium a `http://<ip-del-servidor>:8080/focus` (la ruta `/focus` llega en la Fase 4;
+mientras tanto usa `/admin`). Inicia sesión una vez y marca **recordarme**.
+
+### X11 (Raspberry Pi OS con escritorio X11)
+
+```bash
+mkdir -p ~/.config/autostart
+cat > ~/.config/autostart/focusmybrain.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=focusmybrain
+Exec=chromium --kiosk --app=http://192.168.1.50:8080/focus --no-first-run --disable-session-crashed-bubble --password-store=basic --user-data-dir=/home/pi/.config/focusmybrain-chromium
+X-GNOME-Autostart-enabled=true
+EOF
+```
+
+Evita el salvapantallas: `xset s off -dpms` en el autostart. Opcional: `unclutter -idle 0.5`
+para ocultar el cursor.
+
+### Wayland (Raspberry Pi OS Bookworm, Wayfire/labwc)
+
+```bash
+chromium --kiosk --ozone-platform=wayland \
+  --app=http://192.168.1.50:8080/focus \
+  --no-first-run --disable-session-crashed-bubble \
+  --password-store=basic --user-data-dir=/home/pi/.config/focusmybrain-chromium
+```
+
+En Wayfire añádelo a `~/.config/wayfire.ini` (`[autostart]`); en labwc, a
+`~/.config/labwc/autostart`. Desactiva el apagado de pantalla desde la configuración del
+escritorio o con `wlopm --on`.
+
+## Licencia
+
+MIT (ver `LICENSE`).
