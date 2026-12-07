@@ -20,6 +20,8 @@ let timerInterval = null;
 let timerOverTriggered = false;
 let audioContext = null;
 let initialized = false;
+let roadmapScrollTop = 0;
+let pageScrollY = 0;
 
 function focusRoot() {
     return document.getElementById('fmb-focus');
@@ -885,6 +887,18 @@ function animateCheckBounce(target) {
     );
 }
 /* Livewire lifecycle ------------------------------------------------------ */
+function restoreScrollPositions() {
+    const roadmap = document.querySelector('.fmb-roadmap-scroll');
+
+    if (roadmap && Math.abs(roadmap.scrollTop - roadmapScrollTop) > 1) {
+        roadmap.scrollTop = roadmapScrollTop;
+    }
+
+    if (Math.abs(window.scrollY - pageScrollY) > 1) {
+        window.scrollTo(0, pageScrollY);
+    }
+}
+
 function refreshAfterMorph() {
     const root = focusRoot();
 
@@ -914,6 +928,7 @@ function refreshAfterMorph() {
     animateQuote();
     animateTreeEntrance();
     playTreeFlip();
+    restoreScrollPositions();
 }
 
 function initFocus() {
@@ -1012,6 +1027,26 @@ function initFocus() {
     });
 
     document.addEventListener('pointerdown', unlockAudio, { once: true });
+
+    document.addEventListener('scroll', (event) => {
+        const target = event.target;
+
+        if (target instanceof Element && target.matches('.fmb-roadmap-scroll')) {
+            roadmapScrollTop = target.scrollTop;
+        }
+    }, true);
+
+    window.addEventListener('scroll', () => {
+        pageScrollY = window.scrollY;
+    }, { passive: true });
+
+    const initialRoadmapScroll = document.querySelector('.fmb-roadmap-scroll');
+
+    if (initialRoadmapScroll) {
+        roadmapScrollTop = initialRoadmapScroll.scrollTop;
+    }
+
+    pageScrollY = window.scrollY;
 
     document.addEventListener('pointerdown', (event) => {
         const target = event.target instanceof Element
