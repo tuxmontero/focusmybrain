@@ -17,7 +17,15 @@ it('carga los valores por defecto y guarda los ajustes', function () {
         ->assertSet('quoteInterval', 20)
         ->assertSet('blockMinutes', '10, 25, 45')
         ->assertSet('soundEnabled', true)
+        ->assertSet('shortBreakMinutes', 5)
+        ->assertSet('longBreakMinutes', 15)
+        ->assertSet('roundsPerCycle', 4)
+        ->assertSet('autoStartFocus', false)
         ->set('quoteInterval', 30)
+        ->set('shortBreakMinutes', 7)
+        ->set('longBreakMinutes', 20)
+        ->set('roundsPerCycle', 3)
+        ->set('autoStartFocus', true)
         ->set('blockMinutes', '15, 30')
         ->set('soundEnabled', false)
         ->set('theme', 'light')
@@ -27,6 +35,10 @@ it('carga los valores por defecto y guarda los ajustes', function () {
     expect((int) Setting::getValue('quotes.interval_minutes'))->toBe(30)
         ->and(Setting::getValue('timer.blocks'))->toBe('[15,30]')
         ->and(Setting::getValue('timer.sound'))->toBe('0')
+        ->and((int) Setting::getValue('timer.short_break_minutes'))->toBe(7)
+        ->and((int) Setting::getValue('timer.long_break_minutes'))->toBe(20)
+        ->and((int) Setting::getValue('timer.rounds_before_long_break'))->toBe(3)
+        ->and(Setting::getValue('timer.auto_start_focus'))->toBe('1')
         ->and(Setting::getValue('focus.theme'))->toBe('light');
 });
 

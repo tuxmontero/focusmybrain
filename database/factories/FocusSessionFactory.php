@@ -18,6 +18,7 @@ class FocusSessionFactory extends Factory
     {
         return [
             'item_id' => Item::factory(),
+            'type' => 'focus',
             'minutes_planned' => 25,
             'started_at' => now(),
             'ended_at' => null,

@@ -69,14 +69,25 @@ class FocusDashboard extends Component
             && $current !== null;
 
         $timer = app(TimerService::class)->state();
-        $timerItem = $timer['item_id'] !== null
-            ? Item::query()->find($timer['item_id'])
-            : $current;
-        $timerItem ??= $current;
-
         $settings = app(SettingsService::class);
         $blocks = array_values(array_map('intval', (array) $settings->get('timer.blocks')));
         $sound = (bool) $settings->get('timer.sound');
+
+        $timerItem = match ($timer['type']) {
+            TimerService::FOCUS => ($timer['item_id'] !== null ? Item::query()->find($timer['item_id']) : null) ?? $current,
+            TimerService::BREAK => null,
+            default => $current,
+        };
+
+        $rounds = max(1, (int) $settings->get('timer.rounds_before_long_break', 4));
+        $completedFocuses = app(TimerService::class)->completedFocusesToday();
+        $focusRound = ($completedFocuses % $rounds) + 1;
+        $breakRound = $completedFocuses % $rounds === 0 ? $rounds : $completedFocuses % $rounds;
+        $round = $timer['type'] === TimerService::BREAK ? $breakRound : $focusRound;
+        $breakIsLong = $timer['type'] === TimerService::BREAK
+            && $completedFocuses > 0
+            && $completedFocuses % $rounds === 0;
+        $autoStartFocus = (bool) $settings->get('timer.auto_start_focus');
 
         $quote = $this->quoteId !== null ? Quote::query()->find($this->quoteId) : null;
 
@@ -101,6 +112,10 @@ class FocusDashboard extends Component
             'timerItem' => $timerItem,
             'blocks' => $blocks,
             'sound' => $sound,
+            'rounds' => $rounds,
+            'round' => $round,
+            'breakIsLong' => $breakIsLong,
+            'autoStartFocus' => $autoStartFocus,
             'quote' => $quote,
             'layouts' => app(DashboardLayoutService::class)->layouts(),
             'parkedIdeas' => ParkedIdea::query()->unresolved()->latest()->take(4)->get(),
@@ -221,7 +236,12 @@ class FocusDashboard extends Component
     public function timerDone(): void
     {
         $session = app(TimerService::class)->complete();
-        $item = $session?->item_id !== null
+
+        if ($session?->type !== TimerService::FOCUS) {
+            return;
+        }
+
+        $item = $session->item_id !== null
             ? $this->findItem((int) $session->item_id)
             : $this->currentStep();
 
@@ -230,8 +250,7 @@ class FocusDashboard extends Component
         }
 
         $this->rotateQuote();
-        $this->dispatch('fmb-toast', message: $this->randomMessage('step'));
-        $this->dispatch('fmb-timer-done');
+        $this->startBreakAfterFocus();
     }
 
     public function extendTimer(int $minutes = 10): void
@@ -243,13 +262,47 @@ class FocusDashboard extends Component
 
     public function restNow(): void
     {
+        $state = app(TimerService::class)->state();
+
+        if ($state['type'] === TimerService::FOCUS) {
+            app(TimerService::class)->complete();
+            $this->startBreakAfterFocus();
+
+            return;
+        }
+
         app(TimerService::class)->stop();
-        $this->dispatch('fmb-toast', message: 'Descanso. Levántate, agua, 5 minutos.');
         $this->dispatch('fmb-timer-stopped');
+    }
+
+    public function skipBreak(): void
+    {
+        app(TimerService::class)->stop();
+        $this->dispatch('fmb-toast', message: 'Descanso saltado. Vuelve cuando quieras.');
+        $this->dispatch('fmb-timer-stopped');
+    }
+
+    public function startNextFocus(): void
+    {
+        $minutes = app(TimerService::class)->lastFocusMinutes(25);
+
+        app(TimerService::class)->startFocus($minutes, $this->currentStep());
+        $this->rotateQuote();
+        $this->dispatch('fmb-toast', message: "Enfoque de {$minutes} min. Vamos.");
+        $this->dispatch('fmb-timer-started');
     }
 
     public function refreshState(): void
     {
+        $state = app(TimerService::class)->state();
+        $autoStartFocus = (bool) app(SettingsService::class)->get('timer.auto_start_focus');
+
+        if ($autoStartFocus && $state['mode'] === 'over' && $state['type'] === TimerService::BREAK) {
+            $this->startNextFocus();
+
+            return;
+        }
+
         $this->maybeRotateQuote();
     }
 
@@ -278,6 +331,28 @@ class FocusDashboard extends Component
         $this->dispatch('fmb-toast', message: 'Diseño guardado.');
     }
 
+    private function startBreakAfterFocus(): void
+    {
+        $settings = app(SettingsService::class);
+        $rounds = max(1, (int) $settings->get('timer.rounds_before_long_break', 4));
+        $completedFocuses = app(TimerService::class)->completedFocusesToday();
+        $isLong = $completedFocuses > 0 && $completedFocuses % $rounds === 0;
+        $minutes = $isLong
+            ? (int) $settings->get('timer.long_break_minutes', 15)
+            : (int) $settings->get('timer.short_break_minutes', 5);
+
+        app(TimerService::class)->startBreak($minutes);
+
+        $this->dispatch(
+            'fmb-toast',
+            message: $isLong
+                ? "Descanso largo de {$minutes} min. Te lo has ganado."
+                : "Descanso de {$minutes} min. Levántate y toma agua.",
+        );
+
+        $this->dispatch('fmb-timer-break');
+    }
+
     private function rotateQuote(): void
     {
         $this->quoteId = app(QuoteService::class)->next()?->id;
@@ -286,7 +361,9 @@ class FocusDashboard extends Component
 
     private function maybeRotateQuote(): void
     {
-        if (app(TimerService::class)->state()['mode'] !== 'running') {
+        $state = app(TimerService::class)->state();
+
+        if ($state['mode'] !== 'running' || $state['type'] !== TimerService::FOCUS) {
             return;
         }
 

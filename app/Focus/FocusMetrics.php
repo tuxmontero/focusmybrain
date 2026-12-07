@@ -32,6 +32,7 @@ final class FocusMetrics
         $days = max(1, $days);
         $start = now()->subDays($days - 1)->startOfDay();
         $sessions = FocusSession::query()
+            ->where('type', 'focus')
             ->where('started_at', '>=', $start)
             ->get();
 

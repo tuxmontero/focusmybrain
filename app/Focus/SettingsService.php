@@ -13,6 +13,10 @@ final class SettingsService
         'quotes.interval_minutes' => 20,
         'timer.blocks' => [10, 25, 45],
         'timer.sound' => true,
+        'timer.short_break_minutes' => 5,
+        'timer.long_break_minutes' => 15,
+        'timer.rounds_before_long_break' => 4,
+        'timer.auto_start_focus' => false,
         'focus.theme' => 'dark',
     ];
 

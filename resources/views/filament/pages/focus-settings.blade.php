@@ -80,6 +80,59 @@
             </div>
         </x-filament::section>
 
+
+        <x-filament::section heading="Pomodoro" description="Descansos y rondas después de cada bloque de enfoque">
+            <div class="fmb-settings-grid">
+                <div class="fmb-field">
+                    <label for="fmb-short-break">Descanso corto (min)</label>
+                    <input
+                        id="fmb-short-break"
+                        type="number"
+                        min="1"
+                        max="60"
+                        class="fmb-input"
+                        wire:model="shortBreakMinutes"
+                    >
+                    <span class="fmb-help">Se usa en las primeras rondas del ciclo. Por defecto: 5.</span>
+                </div>
+
+                <div class="fmb-field">
+                    <label for="fmb-long-break">Descanso largo (min)</label>
+                    <input
+                        id="fmb-long-break"
+                        type="number"
+                        min="1"
+                        max="120"
+                        class="fmb-input"
+                        wire:model="longBreakMinutes"
+                    >
+                    <span class="fmb-help">Se usa al completar el ciclo. Por defecto: 15.</span>
+                </div>
+
+                <div class="fmb-field">
+                    <label for="fmb-rounds">Bloques por ciclo</label>
+                    <input
+                        id="fmb-rounds"
+                        type="number"
+                        min="1"
+                        max="12"
+                        class="fmb-input"
+                        wire:model="roundsPerCycle"
+                    >
+                    <span class="fmb-help">Después de este número de bloques completados toca el descanso largo. Por defecto: 4.</span>
+                </div>
+
+                <div class="fmb-field">
+                    <label>Inicio automático</label>
+                    <label class="fmb-check">
+                        <input type="checkbox" wire:model="autoStartFocus">
+                        <span>Empezar el siguiente bloque de enfoque al terminar el descanso</span>
+                    </label>
+                    <span class="fmb-help">Si está desactivado, tras el descanso verás «Descanso terminado» y decidirás tú.</span>
+                </div>
+            </div>
+        </x-filament::section>
+
         <x-filament::section heading="Aspecto" description="Tema del dashboard /focus">
             <div class="fmb-field" style="max-width: 360px;">
                 <label for="fmb-theme">Tema</label>

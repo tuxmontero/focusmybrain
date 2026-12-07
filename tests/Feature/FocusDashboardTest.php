@@ -2,6 +2,7 @@
 
 use App\Focus\RoadmapTreeService;
 use App\Focus\SettingsService;
+use App\Focus\TimerService;
 use App\Livewire\FocusDashboard;
 use App\Models\DashboardLayout;
 use App\Models\FocusSession;
@@ -91,16 +92,64 @@ it('guarda el layout desde el componente', function () {
         ->and($layout->layout['hidden'])->toBe(['week']);
 });
 
-it('marca el paso actual al confirmar tiempo cumplido', function () {
+it('marca el paso actual al confirmar tiempo cumplido y arranca el descanso', function () {
     $component = Livewire::test(FocusDashboard::class)
         ->call('startTimer', 10)
         ->call('timerDone');
 
-    $session = FocusSession::query()->latest('id')->first();
+    $focus = FocusSession::query()->where('type', 'focus')->latest('id')->first();
+    $break = FocusSession::query()->where('type', 'break')->latest('id')->first();
 
-    expect($session->completed)->toBeTrue()
+    expect($focus->completed)->toBeTrue()
+        ->and($break)->not->toBeNull()
+        ->and($break->minutes_planned)->toBe(5)
+        ->and(app(TimerService::class)->state()['type'])->toBe('break')
         ->and($this->current->fresh()->done_at)->not->toBeNull()
         ->and($component->get('splitItemId'))->toBeNull();
+});
+
+it('salta el descanso y deja el timer inactivo', function () {
+    Livewire::test(FocusDashboard::class)
+        ->call('startTimer', 10)
+        ->call('timerDone')
+        ->call('skipBreak');
+
+    expect(app(TimerService::class)->state()['mode'])->toBe('idle');
+});
+
+it('completa un ciclo de cuatro bloques con descanso largo', function () {
+    $component = Livewire::test(FocusDashboard::class);
+
+    foreach (range(1, 3) as $round) {
+        $component->call('startTimer', 10)->call('timerDone');
+        expect(app(TimerService::class)->state()['type'])->toBe('break');
+        $component->call('skipBreak');
+    }
+
+    $component->call('startTimer', 10)->call('timerDone');
+
+    $break = FocusSession::query()->where('type', 'break')->latest('id')->first();
+
+    expect($break->minutes_planned)->toBe(15);
+});
+
+it('inicia automáticamente el siguiente enfoque al terminar el descanso', function () {
+    app(SettingsService::class)->put(['timer.auto_start_focus' => true]);
+
+    Livewire::test(FocusDashboard::class)
+        ->call('startTimer', 10)
+        ->call('timerDone');
+
+    Carbon\Carbon::setTestNow(now()->addMinutes(6));
+
+    Livewire::test(FocusDashboard::class)->call('refreshState');
+
+    $state = app(TimerService::class)->state();
+
+    expect($state['mode'])->toBe('running')
+        ->and($state['type'])->toBe('focus');
+
+    Carbon\Carbon::setTestNow();
 });
 
 it('rota la frase cada intervalo configurado durante un bloque activo', function () {

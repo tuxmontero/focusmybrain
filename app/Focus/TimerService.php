@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\DB;
 
 final class TimerService
 {
+    public const FOCUS = 'focus';
+
+    public const BREAK = 'break';
+
     public function running(): ?FocusSession
     {
         return FocusSession::query()
@@ -28,6 +32,7 @@ final class TimerService
         if ($session === null) {
             return [
                 'mode' => 'idle',
+                'type' => null,
                 'session_id' => null,
                 'item_id' => null,
                 'minutes_planned' => null,
@@ -44,6 +49,7 @@ final class TimerService
 
         return [
             'mode' => $remaining > 0 ? 'running' : 'over',
+            'type' => $session->type,
             'session_id' => $session->id,
             'item_id' => $session->item_id,
             'minutes_planned' => $session->minutes_planned,
@@ -57,6 +63,11 @@ final class TimerService
 
     public function start(int $minutes, ?Item $item = null): FocusSession
     {
+        return $this->startFocus($minutes, $item);
+    }
+
+    public function startFocus(int $minutes, ?Item $item = null): FocusSession
+    {
         $minutes = max(1, min(180, $minutes));
 
         return DB::transaction(function () use ($minutes, $item): FocusSession {
@@ -64,12 +75,51 @@ final class TimerService
 
             return FocusSession::query()->create([
                 'item_id' => $item?->id,
+                'type' => self::FOCUS,
                 'minutes_planned' => $minutes,
                 'started_at' => now(),
                 'ended_at' => null,
                 'completed' => false,
             ]);
         });
+    }
+
+    public function startBreak(int $minutes): FocusSession
+    {
+        $minutes = max(1, min(180, $minutes));
+
+        return DB::transaction(function () use ($minutes): FocusSession {
+            $this->endRunningSessions();
+
+            return FocusSession::query()->create([
+                'item_id' => null,
+                'type' => self::BREAK,
+                'minutes_planned' => $minutes,
+                'started_at' => now(),
+                'ended_at' => null,
+                'completed' => false,
+            ]);
+        });
+    }
+
+    public function completedFocusesToday(): int
+    {
+        return FocusSession::query()
+            ->where('type', self::FOCUS)
+            ->where('completed', true)
+            ->where('ended_at', '>=', today())
+            ->where('ended_at', '<', today()->addDay())
+            ->count();
+    }
+
+    public function lastFocusMinutes(int $default = 25): int
+    {
+        $session = FocusSession::query()
+            ->where('type', self::FOCUS)
+            ->orderByDesc('started_at')
+            ->first();
+
+        return (int) ($session?->minutes_planned ?? $default);
     }
 
     public function stop(): void

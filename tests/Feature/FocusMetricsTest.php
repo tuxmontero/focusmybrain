@@ -64,3 +64,22 @@ it('agrupa pasos por día y calcula su intensidad', function () {
 
     Carbon\Carbon::setTestNow();
 });
+
+it('no cuenta los descansos como minutos de enfoque', function () {
+    Carbon\Carbon::setTestNow('2026-12-08 12:00:00');
+
+    $focus = FocusSession::factory()->create([
+        'type' => 'focus',
+        'started_at' => now()->setTime(10, 0),
+        'ended_at' => now()->setTime(10, 25),
+    ]);
+    FocusSession::factory()->create([
+        'type' => 'break',
+        'started_at' => now()->setTime(10, 25),
+        'ended_at' => now()->setTime(10, 30),
+    ]);
+
+    expect(app(FocusMetrics::class)->totalFocusMinutes(7))->toBe(25);
+
+    Carbon\Carbon::setTestNow();
+});

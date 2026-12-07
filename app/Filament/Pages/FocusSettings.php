@@ -27,6 +27,14 @@ class FocusSettings extends Page
 
     public bool $soundEnabled = true;
 
+    public int $shortBreakMinutes = 5;
+
+    public int $longBreakMinutes = 15;
+
+    public int $roundsPerCycle = 4;
+
+    public bool $autoStartFocus = false;
+
     public string $theme = 'dark';
 
     public static function getNavigationGroup(): ?string
@@ -41,6 +49,10 @@ class FocusSettings extends Page
         $this->quoteInterval = (int) $settings->get('quotes.interval_minutes');
         $this->blockMinutes = implode(', ', $settings->get('timer.blocks'));
         $this->soundEnabled = (bool) $settings->get('timer.sound');
+        $this->shortBreakMinutes = (int) $settings->get('timer.short_break_minutes');
+        $this->longBreakMinutes = (int) $settings->get('timer.long_break_minutes');
+        $this->roundsPerCycle = (int) $settings->get('timer.rounds_before_long_break');
+        $this->autoStartFocus = (bool) $settings->get('timer.auto_start_focus');
         $this->theme = (string) $settings->get('focus.theme');
     }
 
@@ -50,6 +62,10 @@ class FocusSettings extends Page
             'quoteInterval' => ['required', 'integer', 'min:1', 'max:240'],
             'blockMinutes' => ['required', 'string', 'max:60'],
             'soundEnabled' => ['boolean'],
+            'shortBreakMinutes' => ['required', 'integer', 'min:1', 'max:60'],
+            'longBreakMinutes' => ['required', 'integer', 'min:1', 'max:120'],
+            'roundsPerCycle' => ['required', 'integer', 'min:1', 'max:12'],
+            'autoStartFocus' => ['boolean'],
             'theme' => ['required', 'in:dark,light'],
         ]);
 
@@ -73,6 +89,10 @@ class FocusSettings extends Page
             'quotes.interval_minutes' => $this->quoteInterval,
             'timer.blocks' => $blocks->all(),
             'timer.sound' => $this->soundEnabled,
+            'timer.short_break_minutes' => $this->shortBreakMinutes,
+            'timer.long_break_minutes' => $this->longBreakMinutes,
+            'timer.rounds_before_long_break' => $this->roundsPerCycle,
+            'timer.auto_start_focus' => $this->autoStartFocus,
             'focus.theme' => $this->theme,
         ]);
 

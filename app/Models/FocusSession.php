@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['item_id', 'minutes_planned', 'started_at', 'ended_at', 'completed'])]
+#[Fillable(['item_id', 'type', 'minutes_planned', 'started_at', 'ended_at', 'completed'])]
 class FocusSession extends Model
 {
     /** @use HasFactory<FocusSessionFactory> */

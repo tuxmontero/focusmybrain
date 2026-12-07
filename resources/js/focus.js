@@ -503,7 +503,11 @@ function updateTimer() {
             bar.style.width = '0%';
         }
 
-        document.title = mode === 'over' ? 'Tiempo cumplido · focusmybrain' : 'focusmybrain';
+        const type = element.dataset.type;
+
+        document.title = mode === 'over'
+            ? (type === 'break' ? 'Descanso terminado · focusmybrain' : 'Tiempo cumplido · focusmybrain')
+            : 'focusmybrain';
 
         return;
     }
@@ -541,7 +545,13 @@ function updateTimer() {
                 document.title = 'Tiempo cumplido · focusmybrain';
 
                 window.setTimeout(() => {
-                    wire()?.$refresh?.();
+                    const client = wire();
+
+                    if (client?.call) {
+                        client.call('refreshState');
+                    } else {
+                        client?.$refresh?.();
+                    }
                 }, 250);
             }
         }

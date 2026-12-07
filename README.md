@@ -6,7 +6,7 @@ Se controla por VNC o desde otro equipo de la LAN.
 
 **Estado:** completo (fases 1–5). Docker + Laravel 13 + Filament 5 + SQLite persistente; modelo y
 servicio del árbol; panel completo; `/focus` con GridStack, timer flotante, frases, sincronización
-y animaciones GSAP. **65 tests Pest en verde**.
+y animaciones GSAP. **69 tests Pest en verde**.
 
 ## Stack
 
@@ -67,7 +67,8 @@ docker compose exec focusmybrain php artisan focus:seed-demo --force
 - **Ideas estacionadas**: mover a la fase actual (como paso nuevo al final) o descartar.
 - **Exportar / Importar**: JSON compatible con `docs/demo-referencia.html`; la importación siempre
   crea un roadmap nuevo.
-- **Ajustes**: intervalo de frases, duraciones de bloque, sonido y tema de `/focus`.
+- **Ajustes**: intervalo de frases, duraciones de bloque, descanso corto/largo, bloques por ciclo,
+  auto-inicio del siguiente enfoque, sonido y tema de `/focus`.
 - **Escritorio**: progreso total, días con avance (7 y 30), minutos de enfoque por día y progreso
   por fase.
 ## Dashboard `/focus`
@@ -105,10 +106,16 @@ sesión: si no has entrado, te redirige al login y luego vuelve a `/focus`.
   a la esquina más cercana. Recuerda su posición por orientación.
 - Bloques de 10/25/45 min (configurables en Ajustes). Muestra mm:ss, barra que se vacía, el paso
   y el % total. El título de la pestaña muestra el tiempo restante.
-- Al terminar: sonido suave (Web Audio, si está activado), pantalla «Tiempo cumplido. Levántate,
-  agua, 5 minutos.» con «Sí, hecho», «10 min más» y «Descansar».
-- El estado vive en `focus_sessions` en el servidor: recargar o abrir `/focus` en otro equipo
-  muestra el mismo timer. `/focus` se sincroniza cada ~10 s con `wire:poll`.
+- **Pomodoro**: tras cada bloque, «Sí, hecho» o «Descansar» inician un descanso con temporizador
+  propio. Cada 4 bloques completados toca un **descanso largo** (por defecto 5 min corto / 15 min
+  largo, configurable). El descanso muestra su cuenta atrás y se puede saltar.
+- Al terminar un enfoque: sonido suave (Web Audio, si está activado), pantalla «Tiempo cumplido.
+  Levántate, agua, 5 minutos.» con «Sí, hecho», «10 min más» y «Descansar».
+- Al terminar el descanso: «Descanso terminado» con «Empezar enfoque». Opcionalmente, en Ajustes
+  puedes activar el **inicio automático del siguiente bloque de enfoque**.
+- El estado vive en `focus_sessions` en el servidor (tipo `focus` o `break`): recargar o abrir
+  `/focus` en otro equipo muestra el mismo timer. `/focus` se sincroniza cada ~10 s con `wire:poll`.
+  Los descansos no cuentan como minutos de enfoque en las métricas.
 ## Animaciones y accesibilidad
 
 - GSAP core + **SplitText** para revelar las frases palabra a palabra; se desvanecen a los ~12 s y
