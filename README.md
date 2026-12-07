@@ -90,9 +90,10 @@ sesión: si no has entrado, te redirige al login y luego vuelve a `/focus`.
 ### Layout
 
 - Botón **Editar diseño** o tecla `E`.
-- Arrastra y redimensiona widgets con GridStack; oculta/muestra widgets con los chips y pulsa
-  **Guardar**. Se guarda **un layout por orientación** (`landscape` y `portrait`) y se aplica
-  automáticamente con `matchMedia('(orientation: portrait)')`.
+- Arrastra y redimensiona widgets con GridStack; la colocación es **libre** (puedes dejar huecos y
+  los widgets no se compactan solos). Oculta/muestra widgets con los chips y pulsa **Guardar**.
+  Se guarda **un layout por orientación** (`landscape` y `portrait`) y se aplica automáticamente
+  con `matchMedia('(orientation: portrait)')`.
 - `Esc`/`Cancelar` descarta los cambios de esa sesión de edición.
 - El layout por defecto está pensado para 1920×1080 y 1080×1920.
 

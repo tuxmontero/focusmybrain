@@ -879,7 +879,7 @@ function initFocus() {
                 column: 12,
                 cellHeight: cellHeightFor(orientation),
                 margin: 10,
-                float: false,
+                float: true,
                 minRow: 1,
                 handle: '.widget-drag',
                 draggable: { handle: '.widget-drag' },
