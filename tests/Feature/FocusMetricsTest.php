@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 it('cuenta días con avance sin rachas y minutos por día', function () {
+    Carbon\Carbon::setTestNow('2026-12-07 12:00:00');
     $roadmap = Roadmap::factory()->create();
 
     Item::factory()->create([
@@ -36,6 +37,8 @@ it('cuenta días con avance sin rachas y minutos por día', function () {
         ->and($metrics->daysWithProgress($roadmap, 30))->toBe(2)
         ->and($metrics->focusMinutesByDay(7)['minutes'][5])->toBe(30)
         ->and(array_sum($metrics->focusMinutesByDay(14)['minutes']))->toBe(30);
+
+    Carbon\Carbon::setTestNow();
 });
 
 it('agrupa pasos por día y calcula su intensidad', function () {

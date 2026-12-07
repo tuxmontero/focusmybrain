@@ -1139,3 +1139,179 @@ button {
         animation: none !important;
     }
 }
+/* Escalado proporcional por widget ---------------------------------------- */
+.grid-stack-item-content.fmb-widget {
+    container-type: size;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--fmb-line) transparent;
+}
+
+.fmb-widget-roadmap {
+    overflow: hidden;
+}
+
+.fmb-eyebrow {
+    font-size: clamp(9px, min(1.5cqw, 4.2cqmin), 13px);
+    margin-bottom: clamp(5px, 2.2cqh, 9px);
+}
+
+.fmb-now-title {
+    font-size: clamp(22px, min(9cqw, 24cqmin), 110px);
+}
+
+.fmb-now-path {
+    font-size: clamp(12px, min(1.55cqw, 6.3cqmin), 24px);
+}
+
+.fmb-now-next,
+.fmb-now-last {
+    font-size: clamp(11px, min(1.3cqw, 5.6cqmin), 20px);
+}
+
+.fmb-bigcheck {
+    width: clamp(38px, min(9cqw, 22cqmin), 80px);
+    height: clamp(38px, min(9cqw, 22cqmin), 80px);
+    border-radius: clamp(12px, 3cqmin, 17px);
+}
+
+.fmb-pct-number {
+    font-size: clamp(46px, 68cqmin, 200px);
+}
+
+.fmb-pct-sign {
+    font-size: clamp(17px, 18cqmin, 56px);
+}
+
+.fmb-progress-meta {
+    font-size: clamp(10px, 6.7cqmin, 16px);
+}
+
+.fmb-day-box {
+    height: clamp(18px, 26cqmin, 64px);
+}
+
+.fmb-day-letter {
+    font-size: clamp(8px, 8.6cqmin, 14px);
+}
+
+.fmb-day-number {
+    font-size: clamp(7px, 7.7cqmin, 12px);
+}
+
+.fmb-week-meta {
+    font-size: clamp(10px, 10.3cqmin, 16px);
+}
+
+.fmb-clock b {
+    font-size: clamp(24px, min(10cqw, 140cqh), 90px);
+}
+
+.fmb-clock span {
+    font-size: clamp(11px, 38cqh, 22px);
+}
+
+.fmb-phase-title {
+    font-size: clamp(11px, 1.45cqw, 20px);
+}
+
+.fmb-leaf-title,
+.fmb-compact-title {
+    font-size: clamp(11px, 1.25cqw, 17px);
+}
+
+.fmb-phase-count,
+.fmb-leaf-count,
+.fmb-compact-pct {
+    font-size: clamp(8px, 1.05cqw, 14px);
+}
+
+.fmb-check {
+    width: clamp(19px, 2.2cqw, 28px);
+    height: clamp(19px, 2.2cqw, 28px);
+    font-size: clamp(10px, 1.5cqw, 16px);
+}
+
+.fmb-phase-due,
+.fmb-park-message {
+    font-size: clamp(9px, 1cqw, 15px);
+}
+
+.fmb-park-input {
+    font-size: clamp(11px, min(1.6cqw, 4.5cqmin), 18px);
+}
+
+.fmb-quote blockquote {
+    font-size: clamp(17px, 12cqmin, 48px);
+}
+
+.fmb-quote figcaption {
+    font-size: clamp(10px, 4cqmin, 16px);
+}
+
+/* Asas de redimensionado, visibles y fáciles de agarrar */
+.fmb-focus.is-editing .ui-resizable-handle {
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 8;
+}
+
+.fmb-focus.is-editing .ui-resizable-se,
+.fmb-focus.is-editing .ui-resizable-sw,
+.fmb-focus.is-editing .ui-resizable-ne,
+.fmb-focus.is-editing .ui-resizable-nw {
+    width: 16px;
+    height: 16px;
+    background: var(--fmb-acc);
+    border: 3px solid var(--fmb-card);
+    border-radius: 6px;
+    box-shadow: 0 1px 5px rgb(0 0 0 / .25);
+}
+
+.fmb-focus.is-editing .ui-resizable-se {
+    right: 5px !important;
+    bottom: 5px !important;
+}
+
+.fmb-focus.is-editing .ui-resizable-sw {
+    left: 5px !important;
+    bottom: 5px !important;
+}
+
+.fmb-focus.is-editing .ui-resizable-ne {
+    right: 5px !important;
+    top: 5px !important;
+}
+
+.fmb-focus.is-editing .ui-resizable-nw {
+    left: 5px !important;
+    top: 5px !important;
+}
+
+.fmb-focus.is-editing .ui-resizable-e,
+.fmb-focus.is-editing .ui-resizable-w {
+    width: 7px;
+    height: 38%;
+    top: 31%;
+    background: transparent;
+    opacity: 1 !important;
+}
+
+.fmb-focus.is-editing .ui-resizable-n,
+.fmb-focus.is-editing .ui-resizable-s {
+    height: 7px;
+    width: 38%;
+    left: 31%;
+    background: transparent;
+    opacity: 1 !important;
+}
+
+.fmb-focus.is-editing .fmb-widget {
+    border-color: color-mix(in srgb, var(--fmb-acc) 45%, var(--fmb-line));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fmb-focus.is-editing .ui-resizable-handle {
+        transition: none !important;
+    }
+}

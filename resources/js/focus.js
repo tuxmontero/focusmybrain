@@ -60,6 +60,39 @@ function cellHeightFor(value) {
     return Math.max(48, Math.round(available / rows));
 }
 
+function prepareGridHandles() {
+    if (!grid) {
+        return;
+    }
+
+    grid.engine?.nodes?.forEach((node) => {
+        if (!node.el) {
+            return;
+        }
+
+        const resizable = node.el.ddElement?.ddResizable;
+
+        if (!resizable) {
+            try {
+                grid.prepareDragDrop?.(node.el, true);
+            } catch (error) {
+                // Se reintenta en el siguiente morph.
+            }
+
+            return;
+        }
+
+        resizable.handlers?.forEach((handle) => {
+            if (handle.el && ! handle.el.isConnected) {
+                node.el.appendChild(handle.el);
+            }
+        });
+    });
+
+    grid.enableMove(true);
+    grid.enableResize(true);
+}
+
 function restoreGridStyles() {
     if (!grid) {
         return;
@@ -73,6 +106,19 @@ function restoreGridStyles() {
     if (cellHeight !== undefined) {
         grid.el.style.setProperty('--gs-cell-height', `${cellHeight}${cellHeightUnit}`);
     }
+
+    const marginUnit = grid.opts?.marginUnit ?? 'px';
+
+    ['Top', 'Right', 'Bottom', 'Left'].forEach((side) => {
+        const value = grid.opts?.[`margin${side}`];
+
+        if (value !== undefined) {
+            grid.el.style.setProperty(
+                `--gs-item-margin-${side.toLowerCase()}`,
+                `${value}${marginUnit}`,
+            );
+        }
+    });
 
     grid.engine?.nodes?.forEach((node) => {
         if (node.el) {
@@ -140,6 +186,7 @@ function syncLayoutFromGrid() {
         return null;
     }
 
+    const activeOrientation = currentOrientation();
     const items = (grid.save(false) || [])
         .filter((node) => node.id && WIDGETS.includes(node.id))
         .map((node) => ({
@@ -154,7 +201,7 @@ function syncLayoutFromGrid() {
         .filter((element) => element.classList.contains('is-hidden'))
         .map((element) => element.dataset.widget);
 
-    return { orientation, items, hidden };
+    return { orientation: activeOrientation, items, hidden };
 }
 
 async function startEditing() {
@@ -162,6 +209,7 @@ async function startEditing() {
         return;
     }
 
+    orientation = currentOrientation();
     editing = true;
     const root = focusRoot();
     root?.classList.add('is-editing');
@@ -181,6 +229,7 @@ async function startEditing() {
     }
 
     applyLayout(orientation);
+    window.setTimeout(prepareGridHandles, 0);
 }
 
 async function stopEditing({ cancel = false } = {}) {
@@ -200,17 +249,18 @@ async function stopEditing({ cancel = false } = {}) {
     const payload = cancel ? null : syncLayoutFromGrid();
 
     if (payload) {
-        layouts[orientation] = { items: payload.items, hidden: payload.hidden };
+        layouts[payload.orientation] = { items: payload.items, hidden: payload.hidden };
     }
 
     try {
         if (cancel) {
             await wire()?.cancelLayoutEdit();
         } else {
-            const layout = layouts[orientation];
+            const saveOrientation = currentOrientation();
+            const layout = layouts[saveOrientation];
 
             await wire()?.saveLayout({
-                orientation,
+                orientation: saveOrientation,
                 items: layout.items,
                 hidden: layout.hidden,
             });
@@ -836,8 +886,10 @@ function refreshAfterMorph() {
 
     if (editing) {
         root.classList.add('is-editing');
+        applyLayout(orientation);
         grid?.enableMove(true);
         grid?.enableResize(true);
+        window.setTimeout(prepareGridHandles, 0);
     } else {
         root.classList.remove('is-editing');
         applyLayout(orientation);
@@ -883,8 +935,9 @@ function initFocus() {
                 minRow: 1,
                 handle: '.widget-drag',
                 draggable: { handle: '.widget-drag' },
-                resizable: { handles: 'se,sw,ne,nw,e,w,s,n' },
+                resizable: { handles: 'se,sw,ne,nw,e,w,s,n', autoHide: false },
                 disableOneColumnMode: true,
+                alwaysShowResizeHandle: true,
             },
             gridElement,
         );

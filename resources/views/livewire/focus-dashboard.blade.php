@@ -25,7 +25,7 @@
     </header>
 
     <div class="fmb-editbar" data-editbar @if (! $editingLayout) hidden @endif>
-        <span class="fmb-edit-title">Mueve y redimensiona · elige qué se ve</span>
+        <span class="fmb-edit-title">Mueve con ⠿ · redimensiona desde las esquinas · elige qué se ve</span>
         @foreach (['now' => 'Ahora', 'progress' => 'Progreso', 'week' => 'Semana', 'clock' => 'Reloj', 'roadmap' => 'Roadmap', 'parking' => 'Ideas', 'quotes' => 'Frases'] as $widgetId => $widgetLabel)
             <button type="button" class="fmb-chip" data-widget-toggle="{{ $widgetId }}" aria-pressed="true">
                 {{ $widgetLabel }}
