@@ -273,6 +273,41 @@ final class RoadmapTreeService
         });
     }
 
+    public function indent(Item $item): void
+    {
+        DB::transaction(function () use ($item): void {
+            $siblings = $this->siblings($item->roadmap_id, $item->parent_id)->get();
+            $index = $siblings->search(fn (Item $sibling): bool => $sibling->id === $item->id);
+
+            if ($index === false || $index === 0) {
+                throw new InvalidArgumentException('No hay un hermano anterior para anidar.');
+            }
+
+            $this->move($item, $siblings->get($index - 1));
+        });
+    }
+
+    public function outdent(Item $item): void
+    {
+        DB::transaction(function () use ($item): void {
+            $parent = $item->parent;
+
+            if ($parent === null) {
+                return;
+            }
+
+            $grandParent = $parent->parent;
+            $siblings = $this->siblings($item->roadmap_id, $grandParent?->id)->get();
+            $index = $siblings->search(fn (Item $sibling): bool => $sibling->id === $parent->id);
+
+            $this->move(
+                $item,
+                $grandParent,
+                $index === false ? null : $index + 1,
+            );
+        });
+    }
+
     public function delete(Item $item): void
     {
         DB::transaction(function () use ($item): void {

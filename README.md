@@ -4,9 +4,10 @@ Dashboard personal de enfoque, self-hosted y en español. Un monitor fijo (lands
 muestra el roadmap de aprendizaje, el paso actual, el progreso y un temporizador de enfoque.
 Se controla por VNC o desde otro equipo de la LAN.
 
-**Estado:** Fases 1 y 2 completadas (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente;
-modelo de datos, servicio del árbol con transacciones y 21 tests Pest). Las fases 3–5 (panel, `/focus`
-y animaciones) se implementan a continuación.
+**Estado:** Fases 1–3 completadas (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente;
+modelo de datos y servicio del árbol; panel completo con editor drag & drop, frases, ideas,
+ajustes, widgets y export/import JSON). 43 tests Pest en verde. La fase 4 (`/focus` y timer flotante)
+y la fase 5 (animaciones y pulido) se implementan a continuación.
 
 ## Stack
 
@@ -56,6 +57,20 @@ Para volver a cargarlo manualmente:
 docker compose exec focusmybrain php artisan focus:seed-demo --force
 ```
 
+## Panel `/admin`
+
+- **Roadmaps**: CRUD, activar (solo uno puede estarlo) y duplicar con todo su árbol.
+- **Editor de árbol**: arrastra con `⠿` para reordenar o cambiar de padre. `Enter` crea un hermano,
+  `Tab` lo hace hijo del hermano anterior, `Shift+Tab` lo sube de nivel y `Backspace` en un título
+  vacío lo borra. Los checks completan en cascada. Cada fase tiene fecha meta, color y progreso.
+- **Frases**: CRUD y acción «Importar frases» aceptando una frase por línea con formato
+  `frase — autor`.
+- **Ideas estacionadas**: mover a la fase actual (como paso nuevo al final) o descartar.
+- **Exportar / Importar**: JSON compatible con `docs/demo-referencia.html`; la importación siempre
+  crea un roadmap nuevo.
+- **Ajustes**: intervalo de frases, duraciones de bloque, sonido y tema de `/focus`.
+- **Escritorio**: progreso total, días con avance (7 y 30), minutos de enfoque por día y progreso
+  por fase.
 ## Docker: decisiones
 
 - **serversideup/php:8.4-fpm-nginx**: imagen multi-arch (amd64/arm64), NGINX + PHP-FPM ya
