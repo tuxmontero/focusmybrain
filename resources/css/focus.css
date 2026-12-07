@@ -227,10 +227,8 @@ button {
 }
 
 .grid-stack-item-content.fmb-widget {
-    position: relative;
     display: flex;
     flex-direction: column;
-    height: 100%;
     padding: 20px 22px;
     background: var(--fmb-card);
     border: 1px solid var(--fmb-line-soft);
