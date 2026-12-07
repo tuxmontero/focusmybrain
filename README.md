@@ -4,8 +4,9 @@ Dashboard personal de enfoque, self-hosted y en español. Un monitor fijo (lands
 muestra el roadmap de aprendizaje, el paso actual, el progreso y un temporizador de enfoque.
 Se controla por VNC o desde otro equipo de la LAN.
 
-**Estado:** Fase 1 completada (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente).
-Las fases 2–5 (modelo de datos, panel, `/focus` y animaciones) se implementan a continuación.
+**Estado:** Fases 1 y 2 completadas (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente;
+modelo de datos, servicio del árbol con transacciones y 21 tests Pest). Las fases 3–5 (panel, `/focus`
+y animaciones) se implementan a continuación.
 
 ## Stack
 
@@ -46,6 +47,14 @@ Si `ADMIN_PASSWORD` sigue vacío, se generará otra y se mostrará en la salida.
 
 Cambiar el puerto: `APP_PORT=9090` y `APP_URL=http://localhost:9090` en `.env`, después
 `docker compose up -d`.
+
+En el primer arranque se carga automáticamente el roadmap de ejemplo (`Mi ruta SRE 2027`) y 10
+frases originales. El demo se siembra **una sola vez**: si lo borras desde el panel, no vuelve.
+Para volver a cargarlo manualmente:
+
+```bash
+docker compose exec focusmybrain php artisan focus:seed-demo --force
+```
 
 ## Docker: decisiones
 

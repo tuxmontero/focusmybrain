@@ -74,6 +74,7 @@ php artisan event:clear --no-interaction
 
 php artisan migrate --force --no-interaction
 php artisan focus:ensure-admin --no-interaction
+php artisan focus:seed-demo --no-interaction
 php artisan storage:link --force --no-interaction
 php artisan optimize --no-interaction
 php artisan filament:optimize --no-interaction
