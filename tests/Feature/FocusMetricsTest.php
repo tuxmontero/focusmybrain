@@ -37,3 +37,27 @@ it('cuenta días con avance sin rachas y minutos por día', function () {
         ->and($metrics->focusMinutesByDay(7)['minutes'][5])->toBe(30)
         ->and(array_sum($metrics->focusMinutesByDay(14)['minutes']))->toBe(30);
 });
+
+it('agrupa pasos por día y calcula su intensidad', function () {
+    Carbon\Carbon::setTestNow('2026-12-07 12:00:00');
+
+    $roadmap = Roadmap::factory()->create();
+
+    Item::factory()->create(['roadmap_id' => $roadmap->id, 'done_at' => now()->subDay()->setTime(9, 0)]);
+    Item::factory()->create(['roadmap_id' => $roadmap->id, 'done_at' => now()->setTime(9, 0)]);
+    Item::factory()->create(['roadmap_id' => $roadmap->id, 'done_at' => now()->setTime(10, 0)]);
+    Item::factory()->create(['roadmap_id' => $roadmap->id, 'done_at' => now()->setTime(11, 0)]);
+
+    $week = app(FocusMetrics::class)->stepsPerDay($roadmap, 7);
+
+    expect($week['days'])->toHaveCount(7)
+        ->and($week['days_with_progress'])->toBe(2)
+        ->and($week['days'][5]['count'])->toBe(1)
+        ->and($week['days'][5]['level'])->toBe(1)
+        ->and($week['days'][6]['count'])->toBe(3)
+        ->and($week['days'][6]['level'])->toBe(2)
+        ->and($week['days'][6]['is_today'])->toBeTrue()
+        ->and(app(FocusMetrics::class)->stepsDoneToday($roadmap))->toBe(3);
+
+    Carbon\Carbon::setTestNow();
+});

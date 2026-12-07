@@ -4,10 +4,9 @@ Dashboard personal de enfoque, self-hosted y en español. Un monitor fijo (lands
 muestra el roadmap de aprendizaje, el paso actual, el progreso y un temporizador de enfoque.
 Se controla por VNC o desde otro equipo de la LAN.
 
-**Estado:** Fases 1–3 completadas (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente;
-modelo de datos y servicio del árbol; panel completo con editor drag & drop, frases, ideas,
-ajustes, widgets y export/import JSON). 43 tests Pest en verde. La fase 4 (`/focus` y timer flotante)
-y la fase 5 (animaciones y pulido) se implementan a continuación.
+**Estado:** Fases 1–4 completadas (Docker + Laravel 13 + Filament 5 + auth + SQLite persistente;
+modelo de datos y servicio del árbol; panel completo; `/focus` con GridStack, timer flotante,
+frases y sincronización). 64 tests Pest en verde. Queda la fase 5: animaciones GSAP y pulido visual.
 
 ## Stack
 
@@ -71,6 +70,42 @@ docker compose exec focusmybrain php artisan focus:seed-demo --force
 - **Ajustes**: intervalo de frases, duraciones de bloque, sonido y tema de `/focus`.
 - **Escritorio**: progreso total, días con avance (7 y 30), minutos de enfoque por día y progreso
   por fase.
+## Dashboard `/focus`
+
+Abre <http://localhost:8080/focus> a pantalla completa (sin el chrome de Filament). Usa la misma
+sesión: si no has entrado, te redirige al login y luego vuelve a `/focus`.
+
+- **Ahora toca**: el paso actual, su ruta, el siguiente paso, checkbox para completarlo y
+  «¿Muy grande? Divídelo» (crea la primera parte con nombre inline).
+- **Progreso**: porcentaje grande, barra y «N de M pasos · X hoy».
+- **Semana**: 7 días con intensidad suave; cuenta días con avance, nunca rachas.
+- **Roadmap**: solo la fase actual expandida; el resto compacto con su %. «Ver todo» abre el árbol
+  completo con checks en cascada.
+- **Ideas**: input siempre visible; atajo `/` para enfocarlo. Enter guarda y muestra
+  «Estacionada. Vuelve a lo tuyo.».
+- **Frases**: ponderadas por `weight`, sin repetir hasta agotar el ciclo; rotan al empezar un
+  bloque, al completar pasos y cada N minutos (Ajustes, 20 por defecto).
+- **Reloj y fecha**.
+
+### Layout
+
+- Botón **Editar diseño** o tecla `E`.
+- Arrastra y redimensiona widgets con GridStack; oculta/muestra widgets con los chips y pulsa
+  **Guardar**. Se guarda **un layout por orientación** (`landscape` y `portrait`) y se aplica
+  automáticamente con `matchMedia('(orientation: portrait)')`.
+- `Esc`/`Cancelar` descarta los cambios de esa sesión de edición.
+- El layout por defecto está pensado para 1920×1080 y 1080×1920.
+
+### Temporizador flotante
+
+- Siempre fijo (aunque hagas scroll), arrastrable con GSAP Draggable + inercia; al soltar se pega
+  a la esquina más cercana. Recuerda su posición por orientación.
+- Bloques de 10/25/45 min (configurables en Ajustes). Muestra mm:ss, barra que se vacía, el paso
+  y el % total. El título de la pestaña muestra el tiempo restante.
+- Al terminar: sonido suave (Web Audio, si está activado), pantalla «Tiempo cumplido. Levántate,
+  agua, 5 minutos.» con «Sí, hecho», «10 min más» y «Descansar».
+- El estado vive en `focus_sessions` en el servidor: recargar o abrir `/focus` en otro equipo
+  muestra el mismo timer. `/focus` se sincroniza cada ~10 s con `wire:poll`.
 ## Docker: decisiones
 
 - **serversideup/php:8.4-fpm-nginx**: imagen multi-arch (amd64/arm64), NGINX + PHP-FPM ya
@@ -167,8 +202,8 @@ Los tests usan SQLite en memoria (`phpunit.xml`), no tocan `./data`.
 
 ## Kiosko en Raspberry Pi
 
-Apunta Chromium a `http://<ip-del-servidor>:8080/focus` (la ruta `/focus` llega en la Fase 4;
-mientras tanto usa `/admin`). Inicia sesión una vez y marca **recordarme**.
+Apunta Chromium a `http://<ip-del-servidor>:8080/focus`. Inicia sesión una vez y marca
+**recordarme**; el login vuelve solo a `/focus`.
 
 ### X11 (Raspberry Pi OS con escritorio X11)
 

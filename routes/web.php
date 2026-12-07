@@ -2,4 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/admin');
+Route::redirect('/', '/focus');
+
+Route::view('/focus', 'focus.index')
+    ->middleware('auth')
+    ->name('focus');

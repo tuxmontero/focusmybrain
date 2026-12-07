@@ -23,8 +23,18 @@ it('permite entrar al panel a un usuario autenticado', function () {
     $this->actingAs($user)->get('/admin')->assertOk();
 });
 
-it('redirige la raíz al panel', function () {
-    $this->get('/')->assertRedirect('/admin');
+it('redirige la raíz a focus', function () {
+    $this->get('/')->assertRedirect('/focus');
+});
+
+it('redirige a los invitados de focus al login de Filament', function () {
+    $this->get('/focus')->assertRedirect('/admin/login');
+});
+
+it('permite ver focus a un usuario autenticado', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/focus')->assertOk();
 });
 
 it('autentica con email y contraseña desde el formulario de Filament', function () {
