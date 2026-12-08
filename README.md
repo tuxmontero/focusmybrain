@@ -67,7 +67,8 @@ docker compose exec focusmybrain php artisan focus:seed-demo --force
 - **Ideas estacionadas**: mover a la fase actual (como paso nuevo al final) o descartar.
 - **Exportar / Importar**: JSON compatible con `docs/demo-referencia.html`; la importación siempre
   crea un roadmap nuevo. El roadmap de Kubernetes de roadmap.sh está en
-  `docs/roadmaps/kubernetes-roadmap.json` y puede reimportarse desde esta página.
+  `docs/roadmaps/kubernetes-roadmap.json` y puede reimportarse desde esta página. Lo mismo para el
+  roadmap `Homelab` en `docs/roadmaps/homelab-roadmap.json`.
 - **Ajustes**: intervalo de frases, duraciones de bloque, descanso corto/largo, bloques por ciclo,
   auto-inicio del siguiente enfoque, sonido y tema de `/focus`.
 - **Escritorio**: progreso total, días con avance (7 y 30), minutos de enfoque por día y progreso

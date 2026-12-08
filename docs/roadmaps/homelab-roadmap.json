@@ -1,0 +1,181 @@
+{
+  "title": "Homelab",
+  "color": "3",
+  "items": [
+    {
+      "text": "0 · Base (hardware, red, dominio)",
+      "c": 1,
+      "children": [
+        {
+          "text": "0.1 Proxmox instalado"
+        },
+        {
+          "text": "0.2 Dominio cygnux.sh en Cloudflare + token DNS limitado a la zona"
+        },
+        {
+          "text": "0.3 Plan de red e IPs fijas (10.10.10.0/24, fuera del DHCP)"
+        },
+        {
+          "text": "0.4 Prueba: IPs documentadas y reservadas"
+        }
+      ]
+    },
+    {
+      "text": "1 · Fundacionales (fuera del clúster)",
+      "c": 2,
+      "children": [
+        {
+          "text": "1.1 Forgejo + Caddy (git.cygnux.sh, TLS comodín)"
+        },
+        {
+          "text": "1.2 Tailscale: subnet router + split DNS"
+        },
+        {
+          "text": "1.3 DNS local (Pi-hole): registros git, s3, vault"
+        },
+        {
+          "text": "1.4 Garage S3 en su LXC (s3.cygnux.sh vía Caddy)"
+        },
+        {
+          "text": "1.5 Firewall Proxmox: puerto 3900 de Garage solo desde Forgejo"
+        },
+        {
+          "text": "1.6 Vault: LXC propio + Caddy local + init/unseal"
+        },
+        {
+          "text": "1.7 Prueba: git, s3 y vault responden con TLS en casa y por Tailscale"
+        }
+      ]
+    },
+    {
+      "text": "2 · Preparar el IaC",
+      "c": 3,
+      "children": [
+        {
+          "text": "2.1 Gestor de contraseñas + claves de Vault y clave age (copia offline)"
+        },
+        {
+          "text": "2.2 Token API de Proxmox (rol TerraformProv, VM + LXC)"
+        },
+        {
+          "text": "2.3 Bucket tfstate en Garage + migrar el state"
+        },
+        {
+          "text": "2.4 Habilitar snippets en el storage local"
+        },
+        {
+          "text": "2.5 Plantilla VM 9000 (Ubuntu 24.04 cloud-init)"
+        },
+        {
+          "text": "2.6 SSH root por clave al host (subida de snippets)"
+        },
+        {
+          "text": "2.7 Backups de Proxmox de los LXC fundacionales"
+        },
+        {
+          "text": "2.8 Prueba: terraform init usa Garage y restauraste un backup"
+        }
+      ]
+    },
+    {
+      "text": "3 · Provisión (Terraform)",
+      "c": 4,
+      "children": [
+        {
+          "text": "3.1 VMs k8s-cp-1, k8s-w-1, k8s-w-2 clonadas de la plantilla"
+        },
+        {
+          "text": "3.2 Cloud-init por nodo (usuario ops, guest agent, módulos, swap off)"
+        },
+        {
+          "text": "3.3 Prueba: destroy + apply recrea los nodos igual"
+        }
+      ]
+    },
+    {
+      "text": "4 · Configuración (Ansible)",
+      "c": 5,
+      "children": [
+        {
+          "text": "4.1 Rol base: locale, zona horaria, IPv4 preferente, actualizaciones"
+        },
+        {
+          "text": "4.2 Tareas root en Proxmox: keyctl y /dev/net/tun en LXC"
+        },
+        {
+          "text": "4.3 Hardening SSH"
+        },
+        {
+          "text": "4.4 containerd + kubeadm/kubelet/kubectl"
+        },
+        {
+          "text": "4.5 Prueba: segunda ejecución sin cambios (idempotente)"
+        }
+      ]
+    },
+    {
+      "text": "5 · Clúster + GitOps",
+      "c": 6,
+      "children": [
+        {
+          "text": "5.1 kubeadm init + join de workers"
+        },
+        {
+          "text": "5.2 CNI (Cilium o Calico)"
+        },
+        {
+          "text": "5.3 Argo CD apuntando a k8s-cluster en Forgejo (deploy key)"
+        },
+        {
+          "text": "5.4 Prueba: nodos Ready y un cambio en Git se aplica solo"
+        }
+      ]
+    },
+    {
+      "text": "6 · Plataforma (vía GitOps)",
+      "c": 1,
+      "children": [
+        {
+          "text": "6.1 cert-manager (DNS-01 Cloudflare)"
+        },
+        {
+          "text": "6.2 Ingress + MetalLB"
+        },
+        {
+          "text": "6.3 Longhorn"
+        },
+        {
+          "text": "6.4 Velero con backups a Garage"
+        },
+        {
+          "text": "6.5 Prometheus + Grafana + Loki"
+        },
+        {
+          "text": "6.6 External Secrets leyendo de Vault"
+        },
+        {
+          "text": "6.7 Prueba: app de prueba con HTTPS, volumen, métricas y backup restaurado"
+        }
+      ]
+    },
+    {
+      "text": "7 · Apps y CI/CD",
+      "c": 2,
+      "children": [
+        {
+          "text": "7.1 Runner de Forgejo (fuera del host de Forgejo)"
+        },
+        {
+          "text": "7.2 Pipeline demo-api: lint, test, build, Trivy, push al registro"
+        },
+        {
+          "text": "7.3 Push mirrors de repos de portfolio a GitHub"
+        },
+        {
+          "text": "7.4 Prueba: un git push termina desplegado sin pasos manuales"
+        }
+      ]
+    }
+  ],
+  "parking": []
+}
