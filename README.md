@@ -1,193 +1,187 @@
 # focusmybrain
 
-Dashboard personal de enfoque, self-hosted y en español. Un monitor fijo (landscape o vertical)
-muestra el roadmap de aprendizaje, el paso actual, el progreso y un temporizador de enfoque.
-Se controla por VNC o desde otro equipo de la LAN.
+**A self-hosted, ADHD-friendly focus dashboard for an always-on screen.**
 
-**Estado:** completo (fases 1–5). Docker + Laravel 13 + Filament 5 + SQLite persistente; modelo y
-servicio del árbol; panel completo; `/focus` con GridStack, timer flotante, frases, sincronización
-y animaciones GSAP. **71 tests Pest en verde**.
+Spanish version: [README.es.md](README.es.md)
+
+focusmybrain is a personal learning dashboard that lives on a **dedicated display in front of you**,
+not in another browser tab. It shows one next action, your roadmap, progress, a floating focus timer
+and gentle encouragement. You can control it from another computer on the LAN or over VNC; the
+screen itself can stay untouched, always on, in kiosk mode.
+
+It is built for people who get distracted easily — including people with ADHD traits, diagnosed or
+not. The point is not to measure productivity or create pressure. The point is to remove the
+“what should I do now?” question and make it easier to start, return and keep going.
+
+> This is a personal tool, not a medical device or a treatment. It is inspired by common
+> ADHD-friendly practices: one thing at a time, externalized memory, low-friction starting,
+> visible time and guilt-free progress.
+
+## Designed for ADHD
+
+- **One visible action**: the screen leads with “Now — just this”. The rest of the roadmap is
+  progressively disclosed.
+- **Externalized working memory**: roadmap, next step, due dates, parked ideas and progress live
+  outside your head.
+- **Low activation energy**: start a 10, 25 or 45 minute block with one click. No setup ritual.
+- **Time blindness support**: a fixed, always-visible timer, countdown in the tab title, Pomodoro
+  breaks and a clear “time is up” screen.
+- **Progress without guilt**: the week counts days with progress, never streaks that break.
+  Overdue dates are amber and say “the date passed — adjust it without guilt”.
+- **Capture distractions without leaving the task**: an always-visible idea box and the `/` shortcut.
+- **Break big steps down**: “Too big? Split it” turns one step into smaller pieces.
+- **No manual refresh**: the kiosk polls the server every ~10 seconds, keeps its scroll position and
+  updates from another device automatically.
+- **Calm motion**: subtle GSAP animations celebrate progress and respect `prefers-reduced-motion`.
+
+## Features
+
+### Focus dashboard (`/focus`)
+
+- Current step, its phase path, the next step, and a large checkbox.
+- Animated total percentage, progress bar and daily count.
+- Seven-day consistency view based on completed leaf steps.
+- Focus roadmap: current phase expanded, other phases compact with their percentage; “View all”
+  opens the full tree with cascading checkboxes.
+- Parked ideas with instant capture and a “Parked. Back to what you were doing.” message.
+- Weighted encouragement quotes, without repeats until the cycle is exhausted.
+- Clock and date, localized to the selected language.
+- GridStack layout editor: drag, resize, show/hide widgets and save **one layout per orientation**
+  (landscape / portrait). Typography scales with each widget.
+- Floating Pomodoro timer: draggable with inertia and corner snap; remembers its position per
+  orientation; server-backed state survives reloads and appears on other devices.
+- Pomodoro: focus blocks, short breaks, long breaks every four completed focus blocks, round
+  counter, optional auto-start of the next focus block, Web Audio chime.
+
+### Admin panel (`/admin`, Filament)
+
+- Roadmaps CRUD, activate one roadmap, duplicate a roadmap with its full tree.
+- Dedicated tree editor with drag & drop reorder/re-parent, inline titles, cascading checks, due
+  dates and colors per phase, child/sibling creation and Google Keep-style shortcuts:
+  `Enter` sibling, `Tab` child, `Shift+Tab` outdent, `Backspace` on empty deletes.
+- Quotes CRUD and bulk import (`quote — author` per line).
+- Parked ideas with “move to current phase” and “discard”.
+- Roadmap JSON export/import compatible with the bundled demo.
+- Settings: interface language (Spanish/English), quote interval, focus block durations, short and
+  long break lengths, rounds per cycle, auto-start, sound and theme.
+- Dashboard widgets: total progress, days with progress (7/30), focus minutes per day and phases.
+- English and Spanish UI; content you write is never translated automatically.
+
+### Data model and domain rules
+
+- SQLite only. Tree items have arbitrary depth; phases are root items.
+- Marking a parent marks all descendant leaves; unmarking clears them.
+- Parent state is derived, never stored.
+- Progress = completed leaves / total leaves, per phase and overall.
+- Current step = first incomplete leaf in DFS order by `sort`.
+- All tree mutations go through a transactional service, covered by Pest tests.
+- Only one active roadmap is enforced in the application and by a SQLite partial unique index.
 
 ## Stack
 
-| Pieza | Versión |
+| Layer | Version |
 |---|---|
-| Laravel | 13.45 (PHP 8.4 en producción) |
-| Filament | 5.12 (Livewire 4) |
-| Base de datos | SQLite |
-| Frontend | Blade + Livewire + Alpine + Tailwind 4 + Vite |
-| Animación | GSAP 3.15 (SplitText, Flip, Draggable) |
-| Layout | GridStack + SortableJS |
+| Laravel | 13.45 (PHP 8.4 in production) |
+| Filament | 5.12 |
+| Livewire | 4 |
+| Database | SQLite |
+| Frontend | Blade, Livewire, Alpine, Tailwind 4, Vite |
+| Motion | GSAP 3.15 (SplitText, Flip, Draggable, Inertia) |
+| Layout / sorting | GridStack, SortableJS |
 | Tests | Pest 5 |
 
-## Arranque rápido
+## Quick start
 
 ```bash
 cp .env.example .env
-# edita PUID/PGID si tu usuario no es 1000:1000 y, opcionalmente, ADMIN_EMAIL/ADMIN_PASSWORD
+# Set PUID/PGID to your host user/group if they are not 1000:1000.
+# Optionally set ADMIN_EMAIL / ADMIN_PASSWORD.
 docker compose up -d --build
 ```
 
-- Panel: <http://localhost:8080/admin>
-- Login inicial: `ADMIN_EMAIL` (por defecto `admin@focusmybrain.local`).
-- Si `ADMIN_PASSWORD` está vacío, la primera vez se genera una contraseña y se muestra
-  **una sola vez** en los logs:
+Open:
+
+- Focus screen: <http://localhost:8080/focus>
+- Admin panel: <http://localhost:8080/admin>
+
+The root URL redirects to `/focus`.
+
+### First login
+
+The initial admin is created on first boot from `ADMIN_EMAIL`. If `ADMIN_PASSWORD` is empty, a
+random password is generated and printed **once** in the container logs:
 
 ```bash
 docker compose logs focusmybrain | grep -A1 "Contraseña generada"
 ```
 
-Para restablecerla más tarde:
+Reset it later with:
 
 ```bash
 docker compose exec focusmybrain php artisan focus:ensure-admin --reset
 ```
 
-Si `ADMIN_PASSWORD` sigue vacío, se generará otra y se mostrará en la salida.
+On first boot the demo roadmap and ten original quotes are seeded once. Deleting the demo from the
+panel does not bring it back.
 
-Cambiar el puerto: `APP_PORT=9090` y `APP_URL=http://localhost:9090` en `.env`, después
-`docker compose up -d`.
+Change the published port:
 
-En el primer arranque se carga automáticamente el roadmap de ejemplo (`Mi ruta SRE 2027`) y 10
-frases originales. El demo se siembra **una sola vez**: si lo borras desde el panel, no vuelve.
-Para volver a cargarlo manualmente:
-
-```bash
-docker compose exec focusmybrain php artisan focus:seed-demo --force
+```dotenv
+APP_PORT=9090
+APP_URL=http://localhost:9090
 ```
 
-## Panel `/admin`
+Then run `docker compose up -d`.
 
-- **Roadmaps**: CRUD, activar (solo uno puede estarlo) y duplicar con todo su árbol.
-- **Editor de árbol**: arrastra con `⠿` para reordenar o cambiar de padre. `Enter` crea un hermano,
-  `Tab` lo hace hijo del hermano anterior, `Shift+Tab` lo sube de nivel y `Backspace` en un título
-  vacío lo borra. Los checks completan en cascada. Cada fase tiene fecha meta, color y progreso.
-- **Frases**: CRUD y acción «Importar frases» aceptando una frase por línea con formato
-  `frase — autor`.
-- **Ideas estacionadas**: mover a la fase actual (como paso nuevo al final) o descartar.
-- **Exportar / Importar**: JSON compatible con `docs/demo-referencia.html`; la importación siempre
-  crea un roadmap nuevo. El roadmap de Kubernetes de roadmap.sh está en
-  `docs/roadmaps/kubernetes-roadmap.json` y puede reimportarse desde esta página. Lo mismo para el
-  roadmap `Homelab` en `docs/roadmaps/homelab-roadmap.json`.
-- **Ajustes**: idioma de la interfaz (español/English), intervalo de frases, duraciones de bloque,
-  descanso corto/largo, bloques por ciclo, auto-inicio del siguiente enfoque, sonido y tema de
-  `/focus`.
-- **Escritorio**: progreso total, días con avance (7 y 30), minutos de enfoque por día y progreso
-  por fase.
-## Dashboard `/focus`
+## Language
 
-Abre <http://localhost:8080/focus> a pantalla completa (sin el chrome de Filament). Usa la misma
-sesión: si no has entrado, te redirige al login y luego vuelve a `/focus`.
+Change the system language in **Settings → Language** (`es` / `en`). It applies to the admin panel
+(including Filament’s own translations), `/focus`, the clock and timer labels. The change is stored
+in `settings` as `app.locale` and takes effect on the next request; the kiosk receives it on the next
+poll (~10 s). Your roadmap titles, steps, quotes and parked ideas are never translated automatically.
 
-- **Ahora toca**: el paso actual, su ruta, el siguiente paso, checkbox para completarlo y
-  «¿Muy grande? Divídelo» (crea la primera parte con nombre inline).
-- **Progreso**: porcentaje grande, barra y «N de M pasos · X hoy».
-- **Semana**: 7 días con intensidad suave; cuenta días con avance, nunca rachas.
-- **Roadmap**: solo la fase actual expandida; el resto compacto con su %. «Ver todo» abre el árbol
-  completo con checks en cascada.
-- **Ideas**: input siempre visible; atajo `/` para enfocarlo. Enter guarda y muestra
-  «Estacionada. Vuelve a lo tuyo.».
-- **Frases**: ponderadas por `weight`, sin repetir hasta agotar el ciclo; rotan al empezar un
-  bloque, al completar pasos y cada N minutos (Ajustes, 20 por defecto).
-- **Reloj y fecha**.
+## Docker
 
-### Layout
+The image is multi-stage:
 
-- Botón **Editar diseño** o tecla `E`.
-- Arrastra y redimensiona widgets con GridStack; la colocación es **libre** (puedes dejar huecos y
-  los widgets no se compactan solos). En modo edición aparecen asas azules en las esquinas para
-  cambiar el tamaño. La tipografía usa container queries y escala en proporción al cuadro, tanto
-  al ampliarlo como al reducirlo. Oculta/muestra widgets con los chips y pulsa **Guardar**.
-  Se guarda **un layout por orientación** (`landscape` y `portrait`) y se aplica automáticamente
-  con `matchMedia('(orientation: portrait)')`.
-- `Esc`/`Cancelar` descarta los cambios de esa sesión de edición.
-- El layout por defecto está pensado para 1920×1080 y 1080×1920.
+1. Node builds Vite assets.
+2. Composer installs production dependencies.
+3. Runtime is `serversideup/php:8.4-fpm-nginx` (multi-arch amd64/arm64).
 
-### Temporizador flotante
+Why `serversideup/php`: it provides NGINX + PHP-FPM already configured for Laravel, multi-arch
+images, a non-root application user and an extensible entrypoint. FrankenPHP was not chosen because
+the NGINX/PHP-FPM stack is more predictable for a small self-hosted kiosk and `wire:poll`.
 
-- Siempre fijo (aunque hagas scroll), arrastrable con GSAP Draggable + inercia; al soltar se pega
-  a la esquina más cercana. Recuerda su posición por orientación.
-- Bloques de 10/25/45 min (configurables en Ajustes). Muestra mm:ss, barra que se vacía, el paso
-  y el % total. El título de la pestaña muestra el tiempo restante.
-- **Pomodoro**: tras cada bloque, «Sí, hecho» o «Descansar» inician un descanso con temporizador
-  propio. Cada 4 bloques completados toca un **descanso largo** (por defecto 5 min corto / 15 min
-  largo, configurable). El descanso muestra su cuenta atrás y se puede saltar.
-- Al terminar un enfoque: sonido suave (Web Audio, si está activado), pantalla «Tiempo cumplido.
-  Levántate, agua, 5 minutos.» con «Sí, hecho», «10 min más» y «Descansar».
-- Al terminar el descanso: «Descanso terminado» con «Empezar enfoque». Opcionalmente, en Ajustes
-  puedes activar el **inicio automático del siguiente bloque de enfoque**.
-- El estado vive en `focus_sessions` en el servidor (tipo `focus` o `break`): recargar o abrir
-  `/focus` en otro equipo muestra el mismo timer. `/focus` se sincroniza cada ~10 s con `wire:poll`.
-  Los descansos no cuentan como minutos de enfoque en las métricas.
-## Idioma
+The container starts as root only during initialization to map `PUID/PGID`, create the SQLite file,
+run migrations and fix permissions. PHP-FPM and NGINX run as `www-data`.
 
-El idioma del sistema se cambia en **Panel → Ajustes → Idioma** (`es` / `en`). Afecta al panel de
-Filament (incluidas sus traducciones internas), a los textos de `/focus`, al reloj y a las etiquetas
-del temporizador. El cambio se guarda en `settings` (`app.locale`) y se aplica en la siguiente
-petición; `/focus` lo recibe en el siguiente poll (~10 s). **No se traduce el contenido**: títulos de
-roadmaps, pasos, frases e ideas se mantienen tal cual los escribiste.
+There are **no named volumes**. Persistence uses bind mounts:
 
-## Animaciones y accesibilidad
-
-- GSAP core + **SplitText** para revelar las frases palabra a palabra; se desvanecen a los ~12 s y
-  se renuevan en los momentos definidos (inicio de bloque, paso/fase completada, intervalo).
-- **Conteo animado** del porcentaje y llenado de barras.
-- El check “rebota” al marcar y las fases completadas emiten un brillo breve.
-- **Flip** en el árbol al reordenar en Filament y al actualizar el roadmap de `/focus`; entrada
-  escalonada de fases y plegado animado en el editor.
-- Todo respeta `prefers-reduced-motion` con `gsap.matchMedia()` y CSS; con reducción de movimiento
-  no hay animaciones ni SplitText.
-- Nada de movimiento en bucle: el timer es el único ritmo constante.
-- Figtree está empaquetada localmente; ningún CDN en producción.
-
-## Calidad
-
-- `vendor/bin/pest`: 65 tests, 235 aserciones.
-- `vendor/bin/pint --dirty` para estilo.
-- Verificado en Chrome real a 1920×1080 y 1080×1920: layout, tema claro/oscuro, edición y guardado,
-  drag del timer, recarga con timer activo, “Tiempo cumplido”, “10 min más”, teclado y drag & drop
-  del árbol.
-- Healthcheck `/up`, build multi-stage y persistencia en `./data`.
-
-## Docker: decisiones
-
-- **serversideup/php:8.4-fpm-nginx**: imagen multi-arch (amd64/arm64), NGINX + PHP-FPM ya
-  configurados para Laravel, usuario no-root para la app, healthcheck y entrypoints extensibles.
-  Se descartó FrankenPHP por simplicidad operativa en Raspberry Pi y por el soporte nativo de
-  NGINX/PHP-FPM, más predecible para `wire:poll`.
-- **Multi-stage**: Node compila Vite; Composer instala `vendor` sin dev; el runtime sólo lleva
-  lo necesario. `ext-intl` se instala en runtime porque Filament 5 la requiere.
-- **El contenedor arranca como root sólo durante el entrypoint** para mapear `PUID/PGID`,
-  crear la SQLite, aplicar migraciones y ajustar permisos. PHP-FPM y NGINX corren como
-  `www-data`.
-- **Sin volúmenes con nombre**. Persistencia por bind mounts:
-
-| Host | Contenedor | Contenido |
+| Host | Container | Content |
 |---|---|---|
 | `./data/database` | `/data/database` | `database.sqlite` |
-| `./data/storage` | `/var/www/html/storage/app` | clave de app y archivos |
-| `./data/logs` | `/var/www/html/storage/logs` | logs de Laravel |
+| `./data/storage` | `/var/www/html/storage/app` | app key and files |
+| `./data/logs` | `/var/www/html/storage/logs` | Laravel logs |
 
-Las sesiones y la caché viven en SQLite (`SESSION_DRIVER=database`,
-`CACHE_STORE=database`), así que recrear el contenedor no cierra la sesión del kiosko.
+Sessions and cache are stored in SQLite, so recreating the container does not log out the kiosk.
+The entrypoint is idempotent: it creates the database, migrates, links storage, creates the admin,
+seeds the demo once, and refreshes config/route/view/Filament caches.
 
-### Permisos
-
-El entrypoint hace `chown -R PUID:PGID` sobre `./data`. Si ves errores de escritura:
+### Permissions
 
 ```bash
-id -u   # normalmente 1000
+id -u
 id -g
-# ajusta PUID/PGID en .env y recrea:
+# put those values in .env as PUID/PGID, then recreate:
 docker compose up -d
-sudo chown -R 1000:1000 data   # si hiciera falta
+sudo chown -R 1000:1000 data   # only if needed
 ```
 
-En hosts con SELinux, añade `:Z` a los bind mounts de `docker-compose.yml`.
+On SELinux hosts, add `:Z` to the bind mounts in `docker-compose.yml`.
 
-## Backup y restauración
+## Backup and restore
 
-La SQLite debe copiarse en frío para evitar un snapshot a medias:
+Copy SQLite while the container is stopped:
 
 ```bash
 docker compose stop
@@ -195,7 +189,7 @@ cp -a data "focusmybrain-backup-$(date +%F)"
 docker compose start
 ```
 
-Restaurar:
+Restore:
 
 ```bash
 docker compose stop
@@ -204,10 +198,9 @@ cp -a focusmybrain-backup-2026-12-07 data
 docker compose start
 ```
 
-Incluye `data/storage/app-key` en el backup: sin ella se pierden los datos cifrados por Laravel
-(no la SQLite en sí).
+Keep `data/storage/app-key` in the backup. Without it, encrypted Laravel data cannot be decrypted.
 
-## Actualizar
+## Update
 
 ```bash
 cp -a data "focusmybrain-backup-$(date +%F)"
@@ -217,9 +210,7 @@ docker compose up -d --build
 docker compose logs -f focusmybrain
 ```
 
-El entrypoint vuelve a ejecutar migraciones, enlaces y cachés de forma idempotente.
-
-## Operación
+## Operations
 
 ```bash
 docker compose ps
@@ -228,11 +219,9 @@ docker compose exec focusmybrain php artisan about
 docker compose exec focusmybrain php artisan migrate:status
 ```
 
-Healthcheck: `GET /up` (200). El compose lo consulta cada 20 s.
+Healthcheck: `GET /up`.
 
-## Tests
-
-Con PHP 8.3+ y Composer en local:
+## Tests and development
 
 ```bash
 composer install
@@ -241,14 +230,17 @@ vendor/bin/pest
 vendor/bin/pint --dirty
 ```
 
-Los tests usan SQLite en memoria (`phpunit.xml`), no tocan `./data`.
+The suite currently has **71 tests / 263 assertions** and uses SQLite in memory; it does not touch `./data`.
+Coverage includes the tree,
+derived state, progress, current step, split/move, one-active-roadmap, timer/Pomodoro, quotes,
+layouts, JSON import/export, parked ideas, locale switching and admin pages.
 
-## Kiosko en Raspberry Pi
+## Kiosk on a Raspberry Pi
 
-Apunta Chromium a `http://<ip-del-servidor>:8080/focus`. Inicia sesión una vez y marca
-**recordarme**; el login vuelve solo a `/focus`.
+Point Chromium at `http://<server-ip>:8080/focus`, log in once and check **remember me**. The login
+returns to `/focus`. Use a dedicated Chromium profile and disable screen blanking.
 
-### X11 (Raspberry Pi OS con escritorio X11)
+### X11
 
 ```bash
 mkdir -p ~/.config/autostart
@@ -261,10 +253,9 @@ X-GNOME-Autostart-enabled=true
 EOF
 ```
 
-Evita el salvapantallas: `xset s off -dpms` en el autostart. Opcional: `unclutter -idle 0.5`
-para ocultar el cursor.
+Add `xset s off -dpms` to the autostart. Optionally use `unclutter -idle 0.5` to hide the cursor.
 
-### Wayland (Raspberry Pi OS Bookworm, Wayfire/labwc)
+### Wayland (Wayfire / labwc)
 
 ```bash
 chromium --kiosk --ozone-platform=wayland \
@@ -273,10 +264,19 @@ chromium --kiosk --ozone-platform=wayland \
   --password-store=basic --user-data-dir=/home/pi/.config/focusmybrain-chromium
 ```
 
-En Wayfire añádelo a `~/.config/wayfire.ini` (`[autostart]`); en labwc, a
-`~/.config/labwc/autostart`. Desactiva el apagado de pantalla desde la configuración del
-escritorio o con `wlopm --on`.
+Add it to `~/.config/wayfire.ini` (`[autostart]`) or `~/.config/labwc/autostart`. Disable screen
+blanking in the desktop settings or with `wlopm --on`.
 
-## Licencia
+## Included example data
 
-MIT (ver `LICENSE`).
+- `docs/demo-referencia.html` — the original design/behaviour reference.
+- `docs/roadmaps/kubernetes-roadmap.json` — a Spanish-language import of roadmap.sh/kubernetes.
+- `docs/roadmaps/homelab-roadmap.json` — a Homelab roadmap covering Proxmox, Terraform, Ansible,
+  Kubernetes, GitOps, platform services and CI/CD.
+
+Import any of them from **Admin → Export / Import**. Example roadmaps are personal starting points;
+they do not overwrite your existing data.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

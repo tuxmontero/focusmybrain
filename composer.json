@@ -1,9 +1,19 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "tuxmontero/focusmybrain",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Self-hosted, ADHD-friendly focus dashboard and learning roadmap for an always-on screen.",
+    "keywords": [
+        "laravel",
+        "filament",
+        "livewire",
+        "focus",
+        "adhd",
+        "dashboard",
+        "roadmap",
+        "pomodoro",
+        "self-hosted"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
@@ -85,5 +95,10 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "homepage": "https://github.com/tuxmontero/focusmybrain",
+    "repository": {
+        "type": "git",
+        "url": "git@github.com:tuxmontero/focusmybrain.git"
+    }
 }
