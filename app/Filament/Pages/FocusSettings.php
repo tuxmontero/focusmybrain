@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use App\Focus\SettingsService;
 use BackedEnum;
-use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\ValidationException;
@@ -13,9 +12,9 @@ class FocusSettings extends Page
 {
     protected string $view = 'filament.pages.focus-settings';
 
-    protected static ?string $title = 'Ajustes';
+    protected static ?string $title = null;
 
-    protected static ?string $navigationLabel = 'Ajustes';
+    protected static ?string $navigationLabel = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -37,9 +36,21 @@ class FocusSettings extends Page
 
     public string $theme = 'dark';
 
+    public string $locale = 'es';
+
+    public function getTitle(): string
+    {
+        return __('settings.title');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('settings.nav');
+    }
+
     public static function getNavigationGroup(): ?string
     {
-        return 'Sistema';
+        return __('admin.groups.system');
     }
 
     public function mount(): void
@@ -54,6 +65,7 @@ class FocusSettings extends Page
         $this->roundsPerCycle = (int) $settings->get('timer.rounds_before_long_break');
         $this->autoStartFocus = (bool) $settings->get('timer.auto_start_focus');
         $this->theme = (string) $settings->get('focus.theme');
+        $this->locale = (string) $settings->get('app.locale', 'es');
     }
 
     public function save(): void
@@ -67,6 +79,7 @@ class FocusSettings extends Page
             'roundsPerCycle' => ['required', 'integer', 'min:1', 'max:12'],
             'autoStartFocus' => ['boolean'],
             'theme' => ['required', 'in:dark,light'],
+            'locale' => ['required', 'in:es,en'],
         ]);
 
         $blocks = collect(preg_split('/[,\s]+/', $this->blockMinutes) ?: [])
@@ -79,7 +92,7 @@ class FocusSettings extends Page
 
         if ($blocks->isEmpty() || $blocks->count() > 4) {
             throw ValidationException::withMessages([
-                'blockMinutes' => 'Indica de 1 a 4 duraciones entre 1 y 180 minutos, separadas por comas.',
+                'blockMinutes' => __('settings.validation.blocks'),
             ]);
         }
 
@@ -94,11 +107,9 @@ class FocusSettings extends Page
             'timer.rounds_before_long_break' => $this->roundsPerCycle,
             'timer.auto_start_focus' => $this->autoStartFocus,
             'focus.theme' => $this->theme,
+            'app.locale' => $this->locale,
         ]);
 
-        Notification::make()
-            ->title('Ajustes guardados')
-            ->success()
-            ->send();
+        $this->redirect(FocusSettings::getUrl());
     }
 }

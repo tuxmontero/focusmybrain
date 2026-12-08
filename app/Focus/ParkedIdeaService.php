@@ -22,7 +22,7 @@ final class ParkedIdeaService
             $roadmap = Roadmap::current();
 
             if ($roadmap === null) {
-                throw new RuntimeException('No hay un roadmap activo. Activa uno en Roadmap.');
+                throw new RuntimeException(__('admin.parked.no_active'));
             }
 
             $current = $this->tree->currentStep($roadmap);

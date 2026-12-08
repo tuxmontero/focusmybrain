@@ -12,7 +12,7 @@ class ParkedIdeaForm
         return $schema
             ->components([
                 Textarea::make('text')
-                    ->label('Idea')
+                    ->label(__('admin.parked.text'))
                     ->required()
                     ->rows(4)
                     ->columnSpanFull(),

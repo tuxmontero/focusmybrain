@@ -5,7 +5,7 @@
 @endphp
 
 <x-filament-widgets::widget>
-    <x-filament::section heading="Fases" description="Progreso por fase del roadmap activo">
+    <x-filament::section heading="{{ __('admin.widgets.phase_heading') }}" description="{{ __('admin.widgets.phase_description') }}">
 
         <style>
             .fmb-phases-head {
@@ -53,13 +53,13 @@
         </style>
 
         @if ($roadmap === null)
-            <p class="fmb-phase-empty">Activa un roadmap para ver sus fases.</p>
+            <p class="fmb-phase-empty">{{ __('admin.widgets.no_active') }}</p>
         @elseif ($phases->isEmpty())
-            <p class="fmb-phase-empty">Este roadmap todavía no tiene fases.</p>
+            <p class="fmb-phase-empty">{{ __('admin.widgets.no_phases') }}</p>
         @else
             <div class="fmb-phases-head">
-                <span>{{ $donePhases }} de {{ $totalPhases }} fases completas · {{ $roadmap->title }}</span>
-                <a href="{{ \App\Filament\Pages\ItemTree::getUrl(['roadmap' => $roadmap->id]) }}">Editar árbol</a>
+                <span>{{ __('admin.widgets.phases_done', ['done' => $donePhases, 'total' => $totalPhases, 'title' => $roadmap->title]) }}</span>
+                <a href="{{ \App\Filament\Pages\ItemTree::getUrl(['roadmap' => $roadmap->id]) }}">{{ __('admin.widgets.edit_tree') }}</a>
             </div>
 
             @foreach ($phases as $phase)
@@ -76,7 +76,7 @@
                         <div class="fmb-phase-title">
                             {{ $phase->title }}
                             @if ($isCurrentPhase)
-                                <small>Ahora</small>
+                                <small>{{ __('admin.widgets.active_phase') }}</small>
                             @endif
                         </div>
                         <div class="fmb-phase-bar"><i style="width: {{ $phaseProgress->percent() }}%"></i></div>

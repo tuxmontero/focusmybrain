@@ -20,12 +20,12 @@ class ListQuotes extends ListRecords
     {
         return [
             Action::make('import')
-                ->label('Importar frases')
+                ->label(__('admin.quotes.import'))
                 ->icon(Heroicon::OutlinedArrowUpTray)
                 ->schema([
                     Textarea::make('payload')
-                        ->label('Una frase por línea')
-                        ->helperText('Formato: «frase — autor». El autor es opcional. Las frases repetidas se ignoran.')
+                        ->label(__('admin.quotes.payload'))
+                        ->helperText(__('admin.quotes.payload_help'))
                         ->required()
                         ->rows(10),
                 ])
@@ -33,8 +33,8 @@ class ListQuotes extends ListRecords
                     $result = app(QuoteImportService::class)->import((string) $data['payload']);
 
                     Notification::make()
-                        ->title("{$result['created']} frases importadas")
-                        ->body("{$result['skipped']} ya existían y se han ignorado.")
+                        ->title(trans_choice('admin.quotes.imported', $result['created'], ['count' => $result['created']]))
+                        ->body(trans_choice('admin.quotes.skipped', $result['skipped'], ['count' => $result['skipped']]))
                         ->success()
                         ->send();
 

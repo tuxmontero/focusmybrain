@@ -12,7 +12,10 @@ class TotalProgress extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
-    protected ?string $heading = 'Tu progreso';
+    protected function getHeading(): ?string
+    {
+        return __('admin.widgets.progress_heading');
+    }
 
     protected function getStats(): array
     {
@@ -20,8 +23,8 @@ class TotalProgress extends StatsOverviewWidget
 
         if ($roadmap === null) {
             return [
-                Stat::make('Sin roadmap activo', '—')
-                    ->description('Activa uno en Roadmap para ver el progreso.')
+                Stat::make(__('admin.widgets.no_roadmap'), '—')
+                    ->description(__('admin.widgets.activate_hint'))
                     ->color('warning'),
             ];
         }
@@ -32,16 +35,16 @@ class TotalProgress extends StatsOverviewWidget
         $days30 = $metrics->daysWithProgress($roadmap, 30);
 
         return [
-            Stat::make('Progreso total', "{$progress->percent()} %")
-                ->description("{$progress->done} de {$progress->total} pasos")
+            Stat::make(__('admin.widgets.total'), "{$progress->percent()} %")
+                ->description(__('admin.widgets.steps', ['done' => $progress->done, 'total' => $progress->total]))
                 ->color('success'),
-            Stat::make('Días con avance · 7', "{$days7} de 7")
-                ->description('Sin rachas que se rompan')
+            Stat::make(__('admin.widgets.days7'), __('admin.widgets.of7', ['days' => $days7]))
+                ->description(__('admin.widgets.no_streaks'))
                 ->color('info'),
-            Stat::make('Días con avance · 30', "{$days30} de 30")
-                ->description('Cuenta días, no perfección')
+            Stat::make(__('admin.widgets.days30'), __('admin.widgets.of30', ['days' => $days30]))
+                ->description(__('admin.widgets.count_days'))
                 ->color('info'),
-            Stat::make('Fases', (string) $roadmap->rootItems()->count())
+            Stat::make(__('admin.widgets.phases'), (string) $roadmap->rootItems()->count())
                 ->description($roadmap->title)
                 ->color('gray'),
         ];

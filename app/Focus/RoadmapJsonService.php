@@ -59,11 +59,11 @@ final class RoadmapJsonService
         $title = trim((string) ($payload['title'] ?? ''));
 
         if ($title === '') {
-            throw new InvalidArgumentException('El JSON debe incluir un título para el roadmap.');
+            throw new InvalidArgumentException(__('admin.transfer.errors.title'));
         }
 
         if (! isset($payload['items']) || ! is_array($payload['items'])) {
-            throw new InvalidArgumentException('El JSON debe incluir una lista «items».');
+            throw new InvalidArgumentException(__('admin.transfer.errors.items'));
         }
 
         return DB::transaction(function () use ($payload, $title): Roadmap {

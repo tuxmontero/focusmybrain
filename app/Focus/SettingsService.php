@@ -10,6 +10,7 @@ final class SettingsService
      * @var array<string, mixed>
      */
     public const DEFAULTS = [
+        'app.locale' => 'es',
         'quotes.interval_minutes' => 20,
         'timer.blocks' => [10, 25, 45],
         'timer.sound' => true,

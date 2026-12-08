@@ -18,10 +18,10 @@
     data-flip-id="admin-item-{{ $item->id }}"
 >
     <div class="fmb-row">
-        <button type="button" class="fmb-handle" aria-label="Arrastrar para reordenar o anidar">⠿</button>
+        <button type="button" class="fmb-handle" aria-label="{{ __('admin.tree.drag') }}">⠿</button>
 
         @if ($hasChildren)
-            <button type="button" class="fmb-fold" aria-label="Plegar o desplegar" x-on:click="open = ! open" :class="{ 'is-closed': ! open }">▾</button>
+            <button type="button" class="fmb-fold" aria-label="{{ __('admin.tree.fold') }}" x-on:click="open = ! open" :class="{ 'is-closed': ! open }">▾</button>
         @else
             <span class="fmb-fold-spacer"></span>
         @endif
@@ -31,8 +31,8 @@
             class="fmb-check {{ $isDone ? 'is-done' : ($isPartial ? 'is-partial' : '') }}"
             wire:click="toggle({{ $item->id }})"
             aria-checked="{{ $isDone ? 'true' : ($isPartial ? 'mixed' : 'false') }}"
-            aria-label="Marcar {{ $isPhase ? 'fase' : 'paso' }}"
-            title="{{ $isDone ? 'Desmarcar' : 'Marcar completado' }}"
+            aria-label="{{ $isPhase ? __('admin.tree.mark_phase') : __('admin.tree.mark_step') }}"
+            title="{{ $isDone ? __('admin.tree.unmark') : __('admin.tree.mark_done') }}"
         >{{ $isDone ? '✓' : ($isPartial ? '–' : '') }}</button>
 
         <input
@@ -40,7 +40,7 @@
             class="fmb-title"
             data-fmb-id="{{ $item->id }}"
             value="{{ $item->title }}"
-            placeholder="{{ $isPhase ? 'Nombre de la fase' : 'Escribe un paso…' }}"
+            placeholder="{{ $isPhase ? __('admin.tree.placeholder_phase') : __('admin.tree.placeholder_step') }}"
             autocomplete="off"
             spellcheck="false"
             wire:change="updateTitle({{ $item->id }}, $event.target.value)"
@@ -51,26 +51,26 @@
         />
 
         @if ($item->id === $currentStepId)
-            <span class="fmb-now">Ahora</span>
+            <span class="fmb-now">{{ __('admin.tree.now_pill') }}</span>
         @endif
 
         @if ($isDone)
-            <span class="fmb-done-label">hecho</span>
+            <span class="fmb-done-label">{{ __('admin.tree.done') }}</span>
         @endif
 
         <span class="fmb-count">{{ $progress->done }}/{{ $progress->total }}</span>
 
         <div class="fmb-actions">
-            <button type="button" class="fmb-mini" wire:click="addChild({{ $item->id }})" title="Añadir hijo">+ hijo</button>
-            <button type="button" class="fmb-mini" wire:click="addSibling({{ $item->id }}, '')" title="Añadir hermano">+ hermano</button>
-            <button type="button" class="fmb-mini fmb-del" wire:click="deleteItem({{ $item->id }})" wire:confirm="¿Eliminar «{{ $item->title ?: 'este ítem' }}» y todo su contenido?" title="Eliminar">×</button>
+            <button type="button" class="fmb-mini" wire:click="addChild({{ $item->id }})" title="{{ __('admin.tree.add_child') }}">{{ __('admin.tree.add_child') }}</button>
+            <button type="button" class="fmb-mini" wire:click="addSibling({{ $item->id }}, '')" title="{{ __('admin.tree.add_sibling') }}">{{ __('admin.tree.add_sibling') }}</button>
+            <button type="button" class="fmb-mini fmb-del" wire:click="deleteItem({{ $item->id }})" wire:confirm="{{ __('admin.tree.delete_confirm', ['title' => $item->title ?: __('admin.tree.item')]) }}" title="{{ __('admin.tree.delete') }}">×</button>
         </div>
     </div>
 
     @if ($isPhase)
         <div class="fmb-meta">
             <label>
-                Meta
+                {{ __('admin.tree.meta') }}
                 <input
                     type="date"
                     class="fmb-date"
@@ -80,9 +80,9 @@
             </label>
 
             <label>
-                Color
+                {{ __('admin.tree.color') }}
                 <select class="fmb-color" wire:change="setColor({{ $item->id }}, $event.target.value)">
-                    <option value="">Neutro</option>
+                    <option value="">{{ __('admin.tree.neutral') }}</option>
                     @foreach (\App\Focus\Palette::options() as $key => $name)
                         <option value="{{ $key }}" @selected(($item->color ?? '') === (string) $key)>{{ $name }}</option>
                     @endforeach
@@ -90,11 +90,11 @@
             </label>
 
             @if ($overdue)
-                <span class="fmb-late">La fecha pasó · ajústala sin culpa</span>
+                <span class="fmb-late">{{ __('admin.tree.due_passed') }}</span>
             @elseif ($item->due_date !== null)
-                <span>Meta: {{ $item->due_date->translatedFormat('j M') }}</span>
+                <span>{{ __('admin.tree.due', ['date' => $item->due_date->translatedFormat('j M')]) }}</span>
             @else
-                <span>Sin fecha meta</span>
+                <span>{{ __('admin.tree.no_due') }}</span>
             @endif
 
             <div class="fmb-phase-bar"><i style="width: {{ $progress->percent() }}%"></i></div>

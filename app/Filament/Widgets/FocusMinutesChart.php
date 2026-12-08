@@ -9,9 +9,15 @@ class FocusMinutesChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Minutos de enfoque por día';
+    public function getHeading(): ?string
+    {
+        return __('admin.widgets.chart_heading');
+    }
 
-    protected ?string $description = 'Últimos 14 días';
+    public function getDescription(): ?string
+    {
+        return __('admin.widgets.last14');
+    }
 
     protected function getData(): array
     {
@@ -20,7 +26,7 @@ class FocusMinutesChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Minutos de enfoque',
+                    'label' => __('admin.widgets.chart_label'),
                     'data' => $series['minutes'],
                     'borderRadius' => 6,
                 ],

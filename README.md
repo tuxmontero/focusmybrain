@@ -6,7 +6,7 @@ Se controla por VNC o desde otro equipo de la LAN.
 
 **Estado:** completo (fases 1–5). Docker + Laravel 13 + Filament 5 + SQLite persistente; modelo y
 servicio del árbol; panel completo; `/focus` con GridStack, timer flotante, frases, sincronización
-y animaciones GSAP. **69 tests Pest en verde**.
+y animaciones GSAP. **71 tests Pest en verde**.
 
 ## Stack
 
@@ -69,8 +69,9 @@ docker compose exec focusmybrain php artisan focus:seed-demo --force
   crea un roadmap nuevo. El roadmap de Kubernetes de roadmap.sh está en
   `docs/roadmaps/kubernetes-roadmap.json` y puede reimportarse desde esta página. Lo mismo para el
   roadmap `Homelab` en `docs/roadmaps/homelab-roadmap.json`.
-- **Ajustes**: intervalo de frases, duraciones de bloque, descanso corto/largo, bloques por ciclo,
-  auto-inicio del siguiente enfoque, sonido y tema de `/focus`.
+- **Ajustes**: idioma de la interfaz (español/English), intervalo de frases, duraciones de bloque,
+  descanso corto/largo, bloques por ciclo, auto-inicio del siguiente enfoque, sonido y tema de
+  `/focus`.
 - **Escritorio**: progreso total, días con avance (7 y 30), minutos de enfoque por día y progreso
   por fase.
 ## Dashboard `/focus`
@@ -118,6 +119,14 @@ sesión: si no has entrado, te redirige al login y luego vuelve a `/focus`.
 - El estado vive en `focus_sessions` en el servidor (tipo `focus` o `break`): recargar o abrir
   `/focus` en otro equipo muestra el mismo timer. `/focus` se sincroniza cada ~10 s con `wire:poll`.
   Los descansos no cuentan como minutos de enfoque en las métricas.
+## Idioma
+
+El idioma del sistema se cambia en **Panel → Ajustes → Idioma** (`es` / `en`). Afecta al panel de
+Filament (incluidas sus traducciones internas), a los textos de `/focus`, al reloj y a las etiquetas
+del temporizador. El cambio se guarda en `settings` (`app.locale`) y se aplica en la siguiente
+petición; `/focus` lo recibe en el siguiente poll (~10 s). **No se traduce el contenido**: títulos de
+roadmaps, pasos, frases e ideas se mantienen tal cual los escribiste.
+
 ## Animaciones y accesibilidad
 
 - GSAP core + **SplitText** para revelar las frases palabra a palabra; se desvanecen a los ~12 s y

@@ -14,14 +14,14 @@ class RoadmapForm
         return $schema
             ->components([
                 TextInput::make('title')
-                    ->label('Título')
+                    ->label(__('admin.roadmaps.title'))
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
                 Select::make('color')
-                    ->label('Color')
+                    ->label(__('admin.roadmaps.color'))
                     ->options(Palette::options())
-                    ->placeholder('Neutro')
+                    ->placeholder(__('admin.roadmaps.neutral'))
                     ->native(false),
             ]);
     }

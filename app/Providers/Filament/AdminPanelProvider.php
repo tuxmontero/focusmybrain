@@ -29,11 +29,6 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('focusmybrain')
-            ->navigationGroups([
-                'Roadmap',
-                'Contenido',
-                'Sistema',
-            ])
             ->login()
             ->colors([
                 'primary' => Color::Blue,

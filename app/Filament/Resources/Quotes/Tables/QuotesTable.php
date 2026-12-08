@@ -18,23 +18,23 @@ class QuotesTable
         return $table
             ->columns([
                 TextColumn::make('text')
-                    ->label('Frase')
+                    ->label(__('admin.quotes.text'))
                     ->wrap()
                     ->limit(140)
                     ->searchable(),
                 TextColumn::make('author')
-                    ->label('Autor')
+                    ->label(__('admin.quotes.author_column'))
                     ->placeholder('—')
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('weight')
-                    ->label('Peso')
+                    ->label(__('admin.quotes.weight'))
                     ->numeric()
                     ->sortable(),
                 ToggleColumn::make('is_active')
-                    ->label('Activa'),
+                    ->label(__('admin.quotes.active')),
                 TextColumn::make('updated_at')
-                    ->label('Actualizada')
+                    ->label(__('admin.quotes.updated'))
                     ->since()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -42,9 +42,9 @@ class QuotesTable
             ->defaultSort('updated_at', 'desc')
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('Activa')
-                    ->trueLabel('Solo activas')
-                    ->falseLabel('Solo inactivas'),
+                    ->label(__('admin.quotes.filter_active'))
+                    ->trueLabel(__('admin.quotes.only_active'))
+                    ->falseLabel(__('admin.quotes.only_inactive')),
             ])
             ->recordActions([
                 EditAction::make(),

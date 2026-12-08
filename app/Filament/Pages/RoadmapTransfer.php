@@ -18,9 +18,9 @@ class RoadmapTransfer extends Page
 {
     protected string $view = 'filament.pages.roadmap-transfer';
 
-    protected static ?string $title = 'Exportar / Importar';
+    protected static ?string $title = null;
 
-    protected static ?string $navigationLabel = 'Exportar / Importar';
+    protected static ?string $navigationLabel = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
@@ -33,9 +33,19 @@ class RoadmapTransfer extends Page
 
     public string $importJson = '';
 
+    public function getTitle(): string
+    {
+        return __('admin.transfer.title');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.transfer.nav');
+    }
+
     public static function getNavigationGroup(): ?string
     {
-        return 'Roadmap';
+        return __('admin.groups.roadmap');
     }
 
     public function mount(): void
@@ -57,7 +67,7 @@ class RoadmapTransfer extends Page
         $roadmap = $this->roadmap();
 
         if ($roadmap === null) {
-            Notification::make()->title('Selecciona un roadmap')->warning()->send();
+            Notification::make()->title(__('admin.transfer.select_roadmap'))->warning()->send();
 
             return null;
         }
@@ -84,27 +94,27 @@ class RoadmapTransfer extends Page
             $payload = json_decode($this->importJson, true, 512, JSON_THROW_ON_ERROR);
 
             if (! is_array($payload)) {
-                throw new InvalidArgumentException('El JSON debe ser un objeto.');
+                throw new InvalidArgumentException(__('admin.transfer.errors.object'));
             }
 
             $roadmap = app(RoadmapJsonService::class)->import($payload);
 
             Notification::make()
-                ->title('Roadmap importado')
-                ->body("Se ha creado «{$roadmap->title}» como roadmap nuevo.")
+                ->title(__('admin.transfer.imported'))
+                ->body(__('admin.transfer.imported_body', ['title' => $roadmap->title]))
                 ->success()
                 ->send();
 
             $this->redirect(ItemTree::getUrl(['roadmap' => $roadmap->id]));
         } catch (JsonException) {
             Notification::make()
-                ->title('JSON no válido')
-                ->body('Revisa la sintaxis y vuelve a intentarlo.')
+                ->title(__('admin.transfer.invalid_json'))
+                ->body(__('admin.transfer.invalid_json_body'))
                 ->danger()
                 ->send();
         } catch (InvalidArgumentException $exception) {
             Notification::make()
-                ->title('No se pudo importar')
+                ->title(__('admin.transfer.import_failed'))
                 ->body($exception->getMessage())
                 ->danger()
                 ->send();

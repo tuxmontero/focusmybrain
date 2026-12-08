@@ -22,16 +22,16 @@
     </style>
 
     <div class="fmb-transfer">
-        <x-filament::section heading="Exportar" description="Descarga el roadmap activo en un JSON compatible con el demo">
+        <x-filament::section heading="{{ __('admin.transfer.export_heading') }}" description="{{ __('admin.transfer.export_description') }}">
             @if ($exportJson === '')
-                <p class="fmb-note">No hay roadmaps todavía. Crea uno primero.</p>
+                <p class="fmb-note">{{ __('admin.transfer.no_roadmaps') }}</p>
             @else
                 <div class="fmb-row" style="margin-bottom: 10px;">
                     <div style="flex: 1 1 280px;">
-                        <label for="fmb-export-roadmap">Roadmap</label><br>
+                        <label for="fmb-export-roadmap">{{ __('admin.transfer.roadmap') }}</label><br>
                         <select id="fmb-export-roadmap" class="fmb-select" wire:model.live="roadmapId">
                             @foreach ($roadmaps as $option)
-                                <option value="{{ $option->id }}">{{ $option->title }}{{ $option->is_active ? ' · activo' : '' }}</option>
+                                <option value="{{ $option->id }}">{{ $option->title }}{{ $option->is_active ? __('admin.transfer.active') : '' }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -41,39 +41,36 @@
                     <textarea x-ref="json" class="fmb-json" readonly>{{ $exportJson }}</textarea>
                     <div class="fmb-actions" style="margin-top: 10px;">
                         <x-filament::button type="button" wire:click="download">
-                            Descargar JSON
+                            {{ __('admin.transfer.download') }}
                         </x-filament::button>
                         <x-filament::button
                             type="button"
                             color="gray"
                             x-on:click="navigator.clipboard.writeText($refs.json.value).then(() => copied = true)"
                         >
-                            Copiar
+                            {{ __('admin.transfer.copy') }}
                         </x-filament::button>
-                        <span class="fmb-copied" x-show="copied" x-cloak>Copiado.</span>
+                        <span class="fmb-copied" x-show="copied" x-cloak>{{ __('admin.transfer.copied') }}</span>
                     </div>
                 </div>
             @endif
         </x-filament::section>
 
-        <x-filament::section heading="Importar" description="Crea un roadmap nuevo desde un JSON del demo o de focusmybrain">
-            <p class="fmb-note" style="margin-top: 0;">
-                Pega el JSON completo. Se conservan título, árbol, fechas, estado de los pasos, colores e ideas
-                estacionadas. La importación siempre crea un roadmap nuevo y no sobrescribe nada.
-            </p>
-            <label for="fmb-import-json">JSON</label>
+        <x-filament::section heading="{{ __('admin.transfer.import_heading') }}" description="{{ __('admin.transfer.import_description') }}">
+            <p class="fmb-note" style="margin-top: 0;">{{ __('admin.transfer.import_help') }}</p>
+            <label for="fmb-import-json">{{ __('admin.transfer.json') }}</label>
             <textarea
                 id="fmb-import-json"
                 class="fmb-json"
-                placeholder="Pega aquí el JSON..."
+                placeholder="{{ __('admin.transfer.json_placeholder') }}"
                 wire:model="importJson"
                 spellcheck="false"
             ></textarea>
             <div class="fmb-actions" style="margin-top: 10px;">
                 <x-filament::button type="button" wire:click="import" wire:loading.attr="disabled" wire:target="import">
-                    Importar como roadmap nuevo
+                    {{ __('admin.transfer.import_button') }}
                 </x-filament::button>
-                <span class="fmb-note" wire:loading wire:target="import">Importando…</span>
+                <span class="fmb-note" wire:loading wire:target="import">{{ __('admin.transfer.importing') }}</span>
             </div>
         </x-filament::section>
     </div>

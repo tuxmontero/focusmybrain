@@ -29,10 +29,22 @@
     </style>
 
     <form wire:submit="save" class="fmb-settings">
-        <x-filament::section heading="Frases de ánimo" description="Cuándo aparecen durante un bloque de enfoque">
+
+        <x-filament::section heading="{{ __('settings.language.heading') }}" description="{{ __('settings.language.description') }}">
+            <div class="fmb-field" style="max-width: 360px;">
+                <label for="fmb-locale">{{ __('settings.language.label') }}</label>
+                <select id="fmb-locale" class="fmb-input" wire:model="locale">
+                    <option value="es">{{ __('settings.language.es') }}</option>
+                    <option value="en">{{ __('settings.language.en') }}</option>
+                </select>
+                <span class="fmb-help">{{ __('settings.language.help') }}</span>
+            </div>
+        </x-filament::section>
+
+        <x-filament::section heading="{{ __('settings.quotes.heading') }}" description="{{ __('settings.quotes.description') }}">
             <div class="fmb-settings-grid">
                 <div class="fmb-field">
-                    <label for="fmb-quote-interval">Cada cuántos minutos</label>
+                    <label for="fmb-quote-interval">{{ __('settings.quotes.interval') }}</label>
                     <input
                         id="fmb-quote-interval"
                         type="number"
@@ -41,24 +53,24 @@
                         class="fmb-input"
                         wire:model="quoteInterval"
                     >
-                    <span class="fmb-help">Durante un bloque activo, las frases sólo aparecen en su widget. Nunca tapan el timer, el paso actual ni el porcentaje.</span>
+                    <span class="fmb-help">{{ __('settings.quotes.interval_help') }}</span>
                 </div>
 
                 <div class="fmb-field">
-                    <label>Duración visible</label>
+                    <label>{{ __('settings.quotes.duration') }}</label>
                     <div class="fmb-check" style="justify-content: space-between;">
-                        <span>Unos 12 segundos, con revelado por palabras</span>
-                        <span class="fmb-note">fijo</span>
+                        <span>{{ __('settings.quotes.duration_value') }}</span>
+                        <span class="fmb-note">{{ __('settings.quotes.fixed') }}</span>
                     </div>
-                    <span class="fmb-help">El revelado se desactiva con «reducir movimiento».</span>
+                    <span class="fmb-help">{{ __('settings.quotes.duration_help') }}</span>
                 </div>
             </div>
         </x-filament::section>
 
-        <x-filament::section heading="Temporizador" description="Bloques rápidos del timer flotante">
+        <x-filament::section heading="{{ __('settings.timer.heading') }}" description="{{ __('settings.timer.description') }}">
             <div class="fmb-settings-grid">
                 <div class="fmb-field">
-                    <label for="fmb-block-minutes">Duraciones de bloque</label>
+                    <label for="fmb-block-minutes">{{ __('settings.timer.blocks') }}</label>
                     <input
                         id="fmb-block-minutes"
                         type="text"
@@ -66,25 +78,25 @@
                         placeholder="10, 25, 45"
                         wire:model="blockMinutes"
                     >
-                    <span class="fmb-help">De 1 a 4 valores en minutos, separados por comas. Por defecto: 10, 25 y 45.</span>
+                    <span class="fmb-help">{{ __('settings.timer.blocks_help') }}</span>
                 </div>
 
                 <div class="fmb-field">
-                    <label>Sonido</label>
+                    <label>{{ __('settings.timer.sound') }}</label>
                     <label class="fmb-check">
                         <input type="checkbox" wire:model="soundEnabled">
-                        <span>Aviso suave al terminar un bloque</span>
+                        <span>{{ __('settings.timer.sound_label') }}</span>
                     </label>
-                    <span class="fmb-help">Se reproduce con Web Audio, sin archivos externos.</span>
+                    <span class="fmb-help">{{ __('settings.timer.sound_help') }}</span>
                 </div>
             </div>
         </x-filament::section>
 
 
-        <x-filament::section heading="Pomodoro" description="Descansos y rondas después de cada bloque de enfoque">
+        <x-filament::section heading="{{ __('settings.pomodoro.heading') }}" description="{{ __('settings.pomodoro.description') }}">
             <div class="fmb-settings-grid">
                 <div class="fmb-field">
-                    <label for="fmb-short-break">Descanso corto (min)</label>
+                    <label for="fmb-short-break">{{ __('settings.pomodoro.short_break') }}</label>
                     <input
                         id="fmb-short-break"
                         type="number"
@@ -93,11 +105,11 @@
                         class="fmb-input"
                         wire:model="shortBreakMinutes"
                     >
-                    <span class="fmb-help">Se usa en las primeras rondas del ciclo. Por defecto: 5.</span>
+                    <span class="fmb-help">{{ __('settings.pomodoro.short_break_help') }}</span>
                 </div>
 
                 <div class="fmb-field">
-                    <label for="fmb-long-break">Descanso largo (min)</label>
+                    <label for="fmb-long-break">{{ __('settings.pomodoro.long_break') }}</label>
                     <input
                         id="fmb-long-break"
                         type="number"
@@ -106,11 +118,11 @@
                         class="fmb-input"
                         wire:model="longBreakMinutes"
                     >
-                    <span class="fmb-help">Se usa al completar el ciclo. Por defecto: 15.</span>
+                    <span class="fmb-help">{{ __('settings.pomodoro.long_break_help') }}</span>
                 </div>
 
                 <div class="fmb-field">
-                    <label for="fmb-rounds">Bloques por ciclo</label>
+                    <label for="fmb-rounds">{{ __('settings.pomodoro.rounds') }}</label>
                     <input
                         id="fmb-rounds"
                         type="number"
@@ -119,36 +131,36 @@
                         class="fmb-input"
                         wire:model="roundsPerCycle"
                     >
-                    <span class="fmb-help">Después de este número de bloques completados toca el descanso largo. Por defecto: 4.</span>
+                    <span class="fmb-help">{{ __('settings.pomodoro.rounds_help') }}</span>
                 </div>
 
                 <div class="fmb-field">
-                    <label>Inicio automático</label>
+                    <label>{{ __('settings.pomodoro.auto_start') }}</label>
                     <label class="fmb-check">
                         <input type="checkbox" wire:model="autoStartFocus">
-                        <span>Empezar el siguiente bloque de enfoque al terminar el descanso</span>
+                        <span>{{ __('settings.pomodoro.auto_start_label') }}</span>
                     </label>
-                    <span class="fmb-help">Si está desactivado, tras el descanso verás «Descanso terminado» y decidirás tú.</span>
+                    <span class="fmb-help">{{ __('settings.pomodoro.auto_start_help') }}</span>
                 </div>
             </div>
         </x-filament::section>
 
-        <x-filament::section heading="Aspecto" description="Tema del dashboard /focus">
+        <x-filament::section heading="{{ __('settings.appearance.heading') }}" description="{{ __('settings.appearance.description') }}">
             <div class="fmb-field" style="max-width: 360px;">
-                <label for="fmb-theme">Tema</label>
+                <label for="fmb-theme">{{ __('settings.appearance.theme') }}</label>
                 <select id="fmb-theme" class="fmb-input" wire:model="theme">
-                    <option value="dark">Oscuro (recomendado para el monitor)</option>
-                    <option value="light">Claro</option>
+                    <option value="dark">{{ __('settings.appearance.dark') }}</option>
+                    <option value="light">{{ __('settings.appearance.light') }}</option>
                 </select>
-                <span class="fmb-help">El panel de administración sigue el tema del sistema; /focus usa este ajuste.</span>
+                <span class="fmb-help">{{ __('settings.appearance.help') }}</span>
             </div>
         </x-filament::section>
 
         <div class="fmb-actions">
             <x-filament::button type="submit">
-                Guardar ajustes
+                {{ __('settings.save') }}
             </x-filament::button>
-            <span class="fmb-note">Los cambios se aplican al recargar /focus.</span>
+            <span class="fmb-note">{{ __('settings.reload_help') }}</span>
         </div>
     </form>
 </x-filament-panels::page>

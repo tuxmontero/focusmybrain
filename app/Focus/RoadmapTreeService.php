@@ -132,7 +132,7 @@ final class RoadmapTreeService
             $item->loadMissing('children');
 
             if ($item->children->isNotEmpty()) {
-                throw new InvalidArgumentException('Solo se puede dividir una hoja.');
+                throw new InvalidArgumentException(__('admin.tree.errors.split_leaf'));
             }
 
             $item->update(['done_at' => null]);
@@ -237,11 +237,11 @@ final class RoadmapTreeService
     {
         DB::transaction(function () use ($item, $newParent, $position): void {
             if ($newParent !== null && $newParent->roadmap_id !== $item->roadmap_id) {
-                throw new InvalidArgumentException('No se puede mover un ítem a otro roadmap.');
+                throw new InvalidArgumentException(__('admin.tree.errors.move_roadmap'));
             }
 
             if ($newParent !== null && in_array($newParent->id, $this->subtreeIds($item), true)) {
-                throw new InvalidArgumentException('Un ítem no puede ser hijo de sí mismo ni de un descendiente.');
+                throw new InvalidArgumentException(__('admin.tree.errors.cycle'));
             }
 
             $oldParentId = $item->parent_id;
@@ -280,7 +280,7 @@ final class RoadmapTreeService
             $index = $siblings->search(fn (Item $sibling): bool => $sibling->id === $item->id);
 
             if ($index === false || $index === 0) {
-                throw new InvalidArgumentException('No hay un hermano anterior para anidar.');
+                throw new InvalidArgumentException(__('admin.tree.errors.no_previous_sibling'));
             }
 
             $this->move($item, $siblings->get($index - 1));

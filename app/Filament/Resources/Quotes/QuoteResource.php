@@ -30,9 +30,24 @@ class QuoteResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.quotes.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.quotes.model');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.quotes.plural');
+    }
+
     public static function getNavigationGroup(): ?string
     {
-        return 'Contenido';
+        return __('admin.groups.content');
     }
 
     public static function form(Schema $schema): Schema

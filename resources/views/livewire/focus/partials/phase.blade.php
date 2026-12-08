@@ -18,7 +18,7 @@
             class="fmb-check {{ $phaseDone ? 'is-done' : ($phasePartial ? 'is-partial' : '') }}"
             wire:click="toggleItem({{ $phase->id }})"
             aria-checked="{{ $phaseDone ? 'true' : ($phasePartial ? 'mixed' : 'false') }}"
-            aria-label="Marcar fase {{ $phase->title }}"
+            aria-label="{{ __('focus.roadmap.mark_aria', ['title' => $phase->title]) }}"
         >{{ $phaseDone ? '✓' : ($phasePartial ? '–' : '') }}</button>
 
         <h3 class="fmb-phase-title">{{ $phase->title }}</h3>
@@ -30,11 +30,11 @@
     @if ($phase->due_date !== null)
         <p class="fmb-phase-due {{ $overdue ? 'is-late' : '' }}">
             @if ($overdue)
-                La fecha pasó · ajústala sin culpa
+                {{ __('focus.roadmap.due_passed') }}
             @elseif ($phase->due_date->isToday())
-                Meta: hoy · {{ $phase->due_date->translatedFormat('j M') }}
+                {{ __('focus.roadmap.due_today', ['date' => $phase->due_date->translatedFormat('j M')]) }}
             @else
-                Meta: {{ $phase->due_date->translatedFormat('j M') }}
+                {{ __('focus.roadmap.due', ['date' => $phase->due_date->translatedFormat('j M')]) }}
             @endif
         </p>
     @endif

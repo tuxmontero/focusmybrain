@@ -169,7 +169,7 @@ class FocusDashboard extends Component
         $this->splitTitle = '';
         $this->rotateQuote();
 
-        $this->dispatch('fmb-toast', message: 'Paso dividido. Ponle nombre a la primera parte.');
+        $this->dispatch('fmb-toast', message: __('focus.toasts.split'));
     }
 
     public function saveSplit(): void
@@ -188,7 +188,7 @@ class FocusDashboard extends Component
 
         $this->splitItemId = null;
         $this->splitTitle = '';
-        $this->dispatch('fmb-toast', message: 'División guardada.');
+        $this->dispatch('fmb-toast', message: __('focus.toasts.split_saved'));
     }
 
     public function cancelSplit(): void
@@ -208,7 +208,7 @@ class FocusDashboard extends Component
         ParkedIdea::query()->create(['text' => $text]);
 
         $this->parkedIdeaText = '';
-        $this->parkedMessage = 'Estacionada. Vuelve a lo tuyo.';
+        $this->parkedMessage = __('focus.toasts.parked');
         $this->dispatch('fmb-idea-parked');
     }
 
@@ -230,7 +230,7 @@ class FocusDashboard extends Component
     {
         app(TimerService::class)->stop();
         $this->dispatch('fmb-timer-stopped');
-        $this->dispatch('fmb-toast', message: 'Timer parado. Sin drama.');
+        $this->dispatch('fmb-toast', message: __('focus.toasts.stop'));
     }
 
     public function timerDone(): void
@@ -278,7 +278,7 @@ class FocusDashboard extends Component
     public function skipBreak(): void
     {
         app(TimerService::class)->stop();
-        $this->dispatch('fmb-toast', message: 'Descanso saltado. Vuelve cuando quieras.');
+        $this->dispatch('fmb-toast', message: __('focus.toasts.break_skipped'));
         $this->dispatch('fmb-timer-stopped');
     }
 
@@ -288,7 +288,7 @@ class FocusDashboard extends Component
 
         app(TimerService::class)->startFocus($minutes, $this->currentStep());
         $this->rotateQuote();
-        $this->dispatch('fmb-toast', message: "Enfoque de {$minutes} min. Vamos.");
+        $this->dispatch('fmb-toast', message: __('focus.toasts.start_focus', ['minutes' => $minutes]));
         $this->dispatch('fmb-timer-started');
     }
 
@@ -328,7 +328,7 @@ class FocusDashboard extends Component
         app(DashboardLayoutService::class)->save($orientation, $items, $hidden);
 
         $this->editingLayout = false;
-        $this->dispatch('fmb-toast', message: 'Diseño guardado.');
+        $this->dispatch('fmb-toast', message: __('focus.toasts.layout_saved'));
     }
 
     private function startBreakAfterFocus(): void
@@ -346,8 +346,8 @@ class FocusDashboard extends Component
         $this->dispatch(
             'fmb-toast',
             message: $isLong
-                ? "Descanso largo de {$minutes} min. Te lo has ganado."
-                : "Descanso de {$minutes} min. Levántate y toma agua.",
+                ? __('focus.toasts.break_long', ['minutes' => $minutes])
+                : __('focus.toasts.break_short', ['minutes' => $minutes]),
         );
 
         $this->dispatch('fmb-timer-break');
@@ -405,9 +405,7 @@ class FocusDashboard extends Component
 
     private function randomMessage(string $kind): string
     {
-        $messages = $kind === 'phase'
-            ? ['Fase completa. Buen trabajo.', 'Una fase menos.', 'Se nota el avance.']
-            : ['Un paso menos.', 'Eso cuenta.', 'Avance real.', 'Bien. Al siguiente.', 'Lo hiciste.'];
+        $messages = (array) __('focus.messages.'.($kind === 'phase' ? 'phase' : 'step'));
 
         return $messages[array_rand($messages)];
     }

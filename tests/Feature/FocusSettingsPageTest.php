@@ -48,3 +48,12 @@ it('rechaza duraciones de bloque inválidas', function () {
         ->call('save')
         ->assertHasErrors('blockMinutes');
 });
+
+it('guarda el idioma del sistema', function () {
+    Livewire::test(FocusSettings::class)
+        ->set('locale', 'en')
+        ->call('save')
+        ->assertRedirect(FocusSettings::getUrl());
+
+    expect(Setting::getValue('app.locale'))->toBe('en');
+});

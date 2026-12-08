@@ -169,17 +169,17 @@
     <div class="fmb-page">
         @if ($roadmaps->isEmpty())
             <div class="fmb-empty">
-                <strong>Todavía no hay roadmaps</strong>
-                <p>Crea uno para empezar a organizar tus fases y pasos.</p>
-                <a class="fmb-link" href="{{ \App\Filament\Resources\Roadmaps\RoadmapResource::getUrl('create') }}">Crear el primero</a>
+                <strong>{{ __('admin.tree.empty_title') }}</strong>
+                <p>{{ __('admin.tree.empty_description') }}</p>
+                <a class="fmb-link" href="{{ \App\Filament\Resources\Roadmaps\RoadmapResource::getUrl('create') }}">{{ __('admin.tree.create_first') }}</a>
             </div>
         @else
             <div class="fmb-toolbar">
                 <div>
-                    <label for="fmb-roadmap">Roadmap</label><br>
+                    <label for="fmb-roadmap">{{ __('admin.tree.roadmap') }}</label><br>
                     <select id="fmb-roadmap" class="fmb-select" wire:model.live="roadmapId">
                         @foreach ($roadmaps as $option)
-                            <option value="{{ $option->id }}">{{ $option->title }}{{ $option->is_active ? ' · activo' : '' }}</option>
+                            <option value="{{ $option->id }}">{{ $option->title }}{{ $option->is_active ? __('admin.tree.active_suffix') : '' }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -189,21 +189,20 @@
                         <strong>{{ $progress->percent() }}%</strong>
                         <div style="flex:1; min-width:130px;">
                             <div class="fmb-bar"><i style="width: {{ $progress->percent() }}%"></i></div>
-                            <span style="display:block; margin-top:5px;">{{ $progress->label() }} pasos</span>
+                            <span style="display:block; margin-top:5px;">{{ __('admin.tree.progress_steps', ['done' => $progress->done, 'total' => $progress->total]) }}</span>
                         </div>
                     </div>
-                    <a class="fmb-link" href="{{ \App\Filament\Resources\Roadmaps\RoadmapResource::getUrl('edit', ['record' => $roadmap]) }}">Ajustes del roadmap</a>
+                    <a class="fmb-link" href="{{ \App\Filament\Resources\Roadmaps\RoadmapResource::getUrl('edit', ['record' => $roadmap]) }}">{{ __('admin.tree.roadmap_settings') }}</a>
                 @endif
             </div>
 
             @if ($roadmap === null || $progress === null)
-                <div class="fmb-empty"><strong>Selecciona un roadmap</strong></div>
+                <div class="fmb-empty"><strong>{{ __('admin.tree.select') }}</strong></div>
             @else
                 <p class="fmb-hint">
-                    Arrastra con <b>⠿</b> para reordenar o anidar · <b>Enter</b> hermano nuevo · <b>Tab</b> hacer hijo ·
-                    <b>Shift+Tab</b> subir nivel · <b>Backspace</b> en vacío borra.
+                    {!! __('admin.tree.hint') !!}
                     @if ($currentStep !== null)
-                        <br>Ahora: <b>{{ $currentStep->title }}</b>
+                        <br>{!! __('admin.tree.now', ['title' => '<b>'.e($currentStep->title).'</b>']) !!}
                     @endif
                 </p>
 
@@ -217,7 +216,7 @@
                         @endforeach
                     </ul>
 
-                    <button type="button" class="fmb-add-root" wire:click="addRoot">＋ Añadir fase</button>
+                    <button type="button" class="fmb-add-root" wire:click="addRoot">＋ {{ __('admin.tree.add_phase') }}</button>
                 </div>
             @endif
         @endif

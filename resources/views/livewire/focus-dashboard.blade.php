@@ -3,6 +3,8 @@
     class="fmb-focus {{ $editingLayout ? 'is-editing' : '' }}"
     data-layouts="{{ json_encode($layouts, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) }}"
     data-timezone="{{ config('app.timezone') }}"
+    data-locale="{{ app()->getLocale() }}"
+    data-intl-locale="{{ app()->getLocale() === 'en' ? 'en-GB' : 'es-NL' }}"
     data-show-full-tree="{{ $showFullTree ? '1' : '0' }}"
     @if (! $editingLayout) wire:poll.10s="refreshState" @endif
 >
@@ -13,27 +15,27 @@
         </div>
 
         <div class="fmb-roadmap-name">
-            {{ $roadmap?->title ?? 'Sin roadmap activo' }}
+            {{ $roadmap?->title ?? __('focus.no_roadmap') }}
         </div>
 
         <div class="fmb-top-actions">
             <button type="button" class="fmb-btn-ghost" data-layout-edit>
-                Editar diseño <kbd>E</kbd>
+                {{ __('focus.edit_layout') }} <kbd>E</kbd>
             </button>
-            <a href="{{ url('/admin') }}" class="fmb-btn-ghost">Panel</a>
+            <a href="{{ url('/admin') }}" class="fmb-btn-ghost">{{ __('focus.panel') }}</a>
         </div>
     </header>
 
     <div class="fmb-editbar" data-editbar @if (! $editingLayout) hidden @endif>
-        <span class="fmb-edit-title">Mueve con ⠿ · redimensiona desde las esquinas · elige qué se ve</span>
-        @foreach (['now' => 'Ahora', 'progress' => 'Progreso', 'week' => 'Semana', 'clock' => 'Reloj', 'roadmap' => 'Roadmap', 'parking' => 'Ideas', 'quotes' => 'Frases'] as $widgetId => $widgetLabel)
+        <span class="fmb-edit-title">{{ __('focus.edit_hint') }}</span>
+        @foreach (['now' => __('focus.widgets.now'), 'progress' => __('focus.widgets.progress'), 'week' => __('focus.widgets.week'), 'clock' => __('focus.widgets.clock'), 'roadmap' => __('focus.widgets.roadmap'), 'parking' => __('focus.widgets.parking'), 'quotes' => __('focus.widgets.quotes')] as $widgetId => $widgetLabel)
             <button type="button" class="fmb-chip" data-widget-toggle="{{ $widgetId }}" aria-pressed="true">
                 {{ $widgetLabel }}
             </button>
         @endforeach
         <span class="fmb-edit-spacer"></span>
-        <button type="button" class="fmb-btn-save" data-layout-save>Guardar</button>
-        <button type="button" class="fmb-btn-cancel" data-layout-cancel>Cancelar</button>
+        <button type="button" class="fmb-btn-save" data-layout-save>{{ __('focus.common.save') }}</button>
+        <button type="button" class="fmb-btn-cancel" data-layout-cancel>{{ __('focus.common.cancel') }}</button>
     </div>
 
     <div class="grid-stack" id="fmb-grid">
@@ -43,22 +45,22 @@
                 <span class="fmb-widget-drag widget-drag" aria-hidden="true">⠿</span>
 
                 @if ($roadmap === null)
-                    <p class="fmb-eyebrow">Sin roadmap</p>
-                    <h1 class="fmb-now-title">Activa un roadmap para empezar.</h1>
-                    <p class="fmb-muted">Puedes crearlo o activarlo desde el <a href="{{ url('/admin') }}">panel</a>.</p>
+                    <p class="fmb-eyebrow">{{ __('focus.now.no_roadmap_eyebrow') }}</p>
+                    <h1 class="fmb-now-title">{{ __('focus.now.no_roadmap_title') }}</h1>
+                    <p class="fmb-muted">{{ __('focus.now.no_roadmap_hint') }} <a href="{{ url('/admin') }}">{{ __('focus.panel') }}</a>.</p>
                 @elseif ($current !== null)
                     <div class="fmb-now-main">
                         <button
                             type="button"
                             class="fmb-bigcheck"
                             wire:click="completeCurrent"
-                            aria-label="Marcar el paso actual como hecho"
-                            title="Marcar como hecho"
+                            aria-label="{{ __('focus.now.check_aria') }}"
+                            title="{{ __('focus.now.check_title') }}"
                         ></button>
 
                         <div class="fmb-now-copy">
-                            <p class="fmb-eyebrow">Ahora toca · solo esto</p>
-                            <h1 class="fmb-now-title">{{ $current->title !== '' ? $current->title : 'Ponle nombre a este paso' }}</h1>
+                            <p class="fmb-eyebrow">{{ __('focus.now.eyebrow') }}</p>
+                            <h1 class="fmb-now-title">{{ $current->title !== '' ? $current->title : __('focus.now.untitled') }}</h1>
 
                             @if ($current->pathTitles()->isNotEmpty())
                                 <p class="fmb-now-path">{{ $current->pathTitles()->implode(' › ') }}</p>
@@ -66,15 +68,15 @@
 
                             <p class="fmb-now-next">
                                 @if ($next !== null)
-                                    Después: <b>{{ $next->title }}</b>
+                                    {{ __('focus.now.after') }} <b>{{ $next->title }}</b>
                                 @else
-                                    Es el último paso. Lo estás haciendo.
+                                    {{ __('focus.now.last_step') }}
                                 @endif
                             </p>
 
                             @if ($showLastAdvance && $lastAdvanceItem !== null)
                                 <p class="fmb-now-last">
-                                    Último avance: <b>{{ $lastAdvanceItem->title }}</b> · {{ $lastAdvanceAt?->diffForHumans() }}
+                                    {{ __('focus.now.last_advance') }} <b>{{ $lastAdvanceItem->title }}</b> · {{ $lastAdvanceAt?->diffForHumans() }}
                                 </p>
                             @endif
                         </div>
@@ -82,28 +84,28 @@
 
                     <div class="fmb-now-footer">
                         <button type="button" class="fmb-link-button" wire:click="splitCurrent">
-                            ¿Muy grande? Divídelo
+                            {{ __('focus.now.split') }}
                         </button>
 
                         @if ($splitItemId !== null)
                             <form class="fmb-split" wire:submit.prevent="saveSplit">
-                                <label for="fmb-split-title">Primera parte:</label>
+                                <label for="fmb-split-title">{{ __('focus.now.first_part') }}</label>
                                 <input
                                     id="fmb-split-title"
                                     type="text"
                                     wire:model="splitTitle"
-                                    placeholder="Nombre de la primera parte"
+                                    placeholder="{{ __('focus.now.first_part_placeholder') }}"
                                     autofocus
                                 >
-                                <button type="submit" class="fmb-btn-save">Guardar</button>
-                                <button type="button" class="fmb-btn-cancel" wire:click="cancelSplit">Cancelar</button>
+                                <button type="submit" class="fmb-btn-save">{{ __('focus.common.save') }}</button>
+                                <button type="button" class="fmb-btn-cancel" wire:click="cancelSplit">{{ __('focus.common.cancel') }}</button>
                             </form>
                         @endif
                     </div>
                 @else
-                    <p class="fmb-eyebrow">Ruta completa</p>
-                    <h1 class="fmb-now-title">Buen trabajo.</h1>
-                    <p class="fmb-muted">No queda ningún paso pendiente. Disfruta el final.</p>
+                    <p class="fmb-eyebrow">{{ __('focus.now.complete_eyebrow') }}</p>
+                    <h1 class="fmb-now-title">{{ __('focus.now.complete_title') }}</h1>
+                    <p class="fmb-muted">{{ __('focus.now.complete_hint') }}</p>
                 @endif
             </div>
         </div>
@@ -112,14 +114,13 @@
         <div class="grid-stack-item" gs-id="progress" data-widget="progress">
             <div class="grid-stack-item-content fmb-widget fmb-widget-progress">
                 <span class="fmb-widget-drag widget-drag" aria-hidden="true">⠿</span>
-                <p class="fmb-eyebrow">Progreso</p>
+                <p class="fmb-eyebrow">{{ __('focus.progress.eyebrow') }}</p>
                 <div class="fmb-pct">
                     <span class="fmb-pct-number">{{ $progress?->percent() ?? 0 }}</span><span class="fmb-pct-sign">%</span>
                 </div>
                 <div class="fmb-progress-bar"><i style="width: {{ $progress?->percent() ?? 0 }}%"></i></div>
                 <p class="fmb-progress-meta">
-                    <b>{{ $progress?->done ?? 0 }}</b> de <b>{{ $progress?->total ?? 0 }}</b> pasos ·
-                    <b>{{ $doneToday }}</b> hoy
+                    {{ __('focus.progress.meta', ['done' => $progress?->done ?? 0, 'total' => $progress?->total ?? 0, 'today' => $doneToday]) }}
                 </p>
             </div>
         </div>
@@ -128,17 +129,17 @@
         <div class="grid-stack-item" gs-id="week" data-widget="week">
             <div class="grid-stack-item-content fmb-widget fmb-widget-week">
                 <span class="fmb-widget-drag widget-drag" aria-hidden="true">⠿</span>
-                <p class="fmb-eyebrow">Semana</p>
+                <p class="fmb-eyebrow">{{ __('focus.week.eyebrow') }}</p>
                 <div class="fmb-week-days">
                     @foreach ($week['days'] as $day)
-                        <div class="fmb-day level-{{ $day['level'] }} {{ $day['is_today'] ? 'is-today' : '' }}" title="{{ $day['count'] }} pasos">
+                        <div class="fmb-day level-{{ $day['level'] }} {{ $day['is_today'] ? 'is-today' : '' }}" title="{{ trans_choice('focus.week.steps', $day['count'], ['count' => $day['count']]) }}">
                             <span class="fmb-day-letter">{{ $day['letter'] }}</span>
                             <i class="fmb-day-box" aria-hidden="true"></i>
                             <span class="fmb-day-number">{{ \Carbon\Carbon::parse($day['date'])->day }}</span>
                         </div>
                     @endforeach
                 </div>
-                <p class="fmb-week-meta">Avanzaste <b>{{ $week['days_with_progress'] }} de 7 días</b>. Sin rachas que se rompan.</p>
+                <p class="fmb-week-meta">{{ __('focus.week.summary', ['days' => $week['days_with_progress']]) }}</p>
             </div>
         </div>
 
@@ -158,9 +159,9 @@
             <div class="grid-stack-item-content fmb-widget fmb-widget-roadmap">
                 <span class="fmb-widget-drag widget-drag" aria-hidden="true">⠿</span>
                 <div class="fmb-widget-head">
-                    <p class="fmb-eyebrow">Roadmap</p>
+                    <p class="fmb-eyebrow">{{ __('focus.roadmap.eyebrow') }}</p>
                     <button type="button" class="fmb-link-button" wire:click="toggleTree">
-                        {{ $showFullTree ? 'Vista foco' : 'Ver todo' }}
+                        {{ $showFullTree ? __('focus.roadmap.focus_view') : __('focus.roadmap.view_all') }}
                     </button>
                 </div>
 
@@ -179,7 +180,7 @@
                             ])
                         @endif
                     @empty
-                        <p class="fmb-muted">Todavía no hay fases.</p>
+                        <p class="fmb-muted">{{ __('focus.roadmap.empty') }}</p>
                     @endforelse
                 </div>
             </div>
@@ -189,7 +190,7 @@
         <div class="grid-stack-item" gs-id="parking" data-widget="parking">
             <div class="grid-stack-item-content fmb-widget fmb-widget-parking">
                 <span class="fmb-widget-drag widget-drag" aria-hidden="true">⠿</span>
-                <p class="fmb-eyebrow">Estacionar ideas</p>
+                <p class="fmb-eyebrow">{{ __('focus.parking.eyebrow') }}</p>
 
                 <form class="fmb-park-form" wire:submit.prevent="parkIdea">
                     <input
@@ -197,11 +198,11 @@
                         class="fmb-park-input"
                         data-park-input
                         wire:model="parkedIdeaText"
-                        placeholder="¿Se te cruzó otra idea? Anótala aquí y vuelve a lo tuyo  ( / )"
-                        aria-label="Estacionar una idea"
+                        placeholder="{{ __('focus.parking.placeholder') }}"
+                        aria-label="{{ __('focus.parking.aria') }}"
                         autocomplete="off"
                     >
-                    <button type="submit" class="fmb-park-submit" aria-label="Estacionar idea">↵</button>
+                    <button type="submit" class="fmb-park-submit" aria-label="{{ __('focus.parking.submit') }}">↵</button>
                 </form>
 
                 <p class="fmb-park-message" aria-live="polite" data-park-message>{{ $parkedMessage }}</p>
@@ -227,7 +228,7 @@
                             <figcaption>— {{ $quote->author }}</figcaption>
                         @endif
                     @else
-                        <blockquote class="fmb-quote-empty">Añade frases desde el panel para verte aquí.</blockquote>
+                        <blockquote class="fmb-quote-empty">{{ __('focus.quotes.empty') }}</blockquote>
                     @endif
                 </figure>
             </div>

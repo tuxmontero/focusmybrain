@@ -14,21 +14,21 @@ class QuoteForm
         return $schema
             ->components([
                 Textarea::make('text')
-                    ->label('Frase')
+                    ->label(__('admin.quotes.text'))
                     ->required()
                     ->rows(3)
                     ->columnSpanFull(),
                 TextInput::make('author')
-                    ->label('Autor (opcional)')
+                    ->label(__('admin.quotes.author'))
                     ->maxLength(255),
                 TextInput::make('weight')
-                    ->label('Peso')
+                    ->label(__('admin.quotes.weight'))
                     ->numeric()
                     ->minValue(1)
                     ->default(1)
                     ->required(),
                 Toggle::make('is_active')
-                    ->label('Activa')
+                    ->label(__('admin.quotes.active'))
                     ->default(true),
             ]);
     }

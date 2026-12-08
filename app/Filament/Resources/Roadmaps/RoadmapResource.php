@@ -30,9 +30,24 @@ class RoadmapResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.roadmaps.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.roadmaps.model');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.roadmaps.plural');
+    }
+
     public static function getNavigationGroup(): ?string
     {
-        return 'Roadmap';
+        return __('admin.groups.roadmap');
     }
 
     public static function form(Schema $schema): Schema

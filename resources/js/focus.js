@@ -506,9 +506,11 @@ function updateTimer() {
         }
 
         const type = element.dataset.type;
+        const breakOverTitle = element.dataset.breakOverTitle || 'Descanso terminado · focusmybrain';
+        const focusOverTitle = element.dataset.overTitle || 'Tiempo cumplido · focusmybrain';
 
         document.title = mode === 'over'
-            ? (type === 'break' ? 'Descanso terminado · focusmybrain' : 'Tiempo cumplido · focusmybrain')
+            ? (type === 'break' ? breakOverTitle : focusOverTitle)
             : 'focusmybrain';
 
         return;
@@ -544,7 +546,9 @@ function updateTimer() {
             if (!timerOverTriggered) {
                 timerOverTriggered = true;
                 playChime();
-                document.title = 'Tiempo cumplido · focusmybrain';
+                document.title = element.dataset.type === 'break'
+                    ? (element.dataset.breakOverTitle || 'Descanso terminado · focusmybrain')
+                    : (element.dataset.overTitle || 'Tiempo cumplido · focusmybrain');
 
                 window.setTimeout(() => {
                     const client = wire();
@@ -567,16 +571,21 @@ function updateTimer() {
 function updateClock() {
     const root = focusRoot();
     const timezone = root?.dataset.timezone || 'Europe/Amsterdam';
+    const intlLocale = root?.dataset.intlLocale || 'es-NL';
     const now = new Date();
 
-    const time = new Intl.DateTimeFormat('es-NL', {
+    if (root?.dataset.locale) {
+        document.documentElement.lang = root.dataset.locale;
+    }
+
+    const time = new Intl.DateTimeFormat(intlLocale, {
         timeZone: timezone,
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
     }).format(now);
 
-    const date = new Intl.DateTimeFormat('es-NL', {
+    const date = new Intl.DateTimeFormat(intlLocale, {
         timeZone: timezone,
         weekday: 'long',
         day: 'numeric',

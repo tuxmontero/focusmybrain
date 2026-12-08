@@ -16,10 +16,10 @@
         class="fmb-check {{ $phaseDone ? 'is-done' : ($phasePartial ? 'is-partial' : '') }}"
         wire:click="toggleItem({{ $phase->id }})"
         aria-checked="{{ $phaseDone ? 'true' : ($phasePartial ? 'mixed' : 'false') }}"
-        aria-label="Marcar fase {{ $phase->title }}"
+        aria-label="{{ __('focus.roadmap.mark_aria', ['title' => $phase->title]) }}"
     >{{ $phaseDone ? '✓' : ($phasePartial ? '–' : '') }}</button>
 
-    <button type="button" class="fmb-compact-main" wire:click="toggleTree" title="Ver todo el roadmap">
+    <button type="button" class="fmb-compact-main" wire:click="toggleTree" title="{{ __('focus.roadmap.view_all_title') }}">
         <span class="fmb-compact-title">{{ $phase->title }}</span>
         <span class="fmb-compact-bar"><i style="width: {{ $phaseProgress->percent() }}%"></i></span>
     </button>

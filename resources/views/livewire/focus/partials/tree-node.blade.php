@@ -11,7 +11,7 @@
                 class="fmb-check {{ $nodeDone ? 'is-done' : ($nodePartial ? 'is-partial' : '') }}"
                 wire:click="toggleItem({{ $node->id }})"
                 aria-checked="{{ $nodeDone ? 'true' : ($nodePartial ? 'mixed' : 'false') }}"
-                aria-label="Marcar {{ $node->title }}"
+                aria-label="{{ __('focus.roadmap.mark_aria', ['title' => $node->title]) }}"
             >{{ $nodeDone ? '✓' : ($nodePartial ? '–' : '') }}</button>
 
             <span class="fmb-leaf-title">{{ $node->title }}</span>
@@ -21,7 +21,7 @@
             @endif
 
             @if ($node->id === $currentStepId)
-                <span class="fmb-now-pill">Ahora</span>
+                <span class="fmb-now-pill">{{ __('focus.roadmap.now') }}</span>
             @endif
         </div>
 

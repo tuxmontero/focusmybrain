@@ -18,9 +18,9 @@ class ItemTree extends Page
 {
     protected string $view = 'filament.pages.item-tree';
 
-    protected static ?string $title = 'Editor de árbol';
+    protected static ?string $title = null;
 
-    protected static ?string $navigationLabel = 'Editor de árbol';
+    protected static ?string $navigationLabel = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
@@ -39,9 +39,19 @@ class ItemTree extends Page
             ?? Roadmap::query()->orderBy('id')->value('id');
     }
 
+    public function getTitle(): string
+    {
+        return __('admin.tree.title');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.tree.nav');
+    }
+
     public static function getNavigationGroup(): ?string
     {
-        return 'Roadmap';
+        return __('admin.groups.roadmap');
     }
 
     public function updatedRoadmapId(mixed $value): void
@@ -55,12 +65,12 @@ class ItemTree extends Page
     {
         return [
             Action::make('openFocus')
-                ->label('Abrir /focus')
+                ->label(__('admin.tree.open_focus'))
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->url(url('/focus'))
                 ->openUrlInNewTab(),
             Action::make('addPhase')
-                ->label('Añadir fase')
+                ->label(__('admin.tree.add_phase'))
                 ->icon(Heroicon::OutlinedPlus)
                 ->action(function (): void {
                     $this->addRoot();
@@ -80,7 +90,7 @@ class ItemTree extends Page
 
         if ($item->fresh()?->isFullyDone()) {
             Notification::make()
-                ->title('Fase o paso completado')
+                ->title(__('admin.tree.completed'))
                 ->success()
                 ->send();
         }
@@ -108,7 +118,7 @@ class ItemTree extends Page
         $value = $value === null || trim($value) === '' ? null : trim($value);
 
         if ($value !== null && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
-            Notification::make()->title('Fecha no válida')->warning()->send();
+            Notification::make()->title(__('admin.tree.invalid_date'))->warning()->send();
 
             return;
         }
@@ -331,7 +341,7 @@ class ItemTree extends Page
             $callback();
         } catch (InvalidArgumentException $exception) {
             Notification::make()
-                ->title('Acción no permitida')
+                ->title(__('admin.tree.action_not_allowed'))
                 ->body($exception->getMessage())
                 ->warning()
                 ->send();

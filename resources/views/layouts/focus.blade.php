@@ -3,7 +3,7 @@
     $focusTheme = in_array($focusTheme, ['dark', 'light'], true) ? $focusTheme : 'dark';
 @endphp
 <!DOCTYPE html>
-<html lang="es" data-theme="{{ $focusTheme }}">
+<html lang="{{ app()->getLocale() }}" data-theme="{{ $focusTheme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

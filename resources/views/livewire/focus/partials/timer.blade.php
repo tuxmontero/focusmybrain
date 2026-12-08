@@ -8,21 +8,23 @@
     data-ends-at="{{ $timer['ends_at'] }}"
     data-server-now="{{ $timer['server_now'] }}"
     data-sound="{{ $sound ? '1' : '0' }}"
+    data-over-title="{{ __('focus.tab.over') }}"
+    data-break-over-title="{{ __('focus.tab.break_over') }}"
     wire:key="fmb-timer"
 >
     <div class="fmb-timer-card">
         <div class="fmb-timer-head">
-            <button type="button" class="fmb-timer-drag" aria-label="Mover temporizador">⠿</button>
+            <button type="button" class="fmb-timer-drag" aria-label="{{ __('focus.timer.move') }}">⠿</button>
             <span class="fmb-timer-label">
                 @if ($timer['type'] === 'focus')
-                    Enfoque · Ronda {{ $round }}/{{ $rounds }}
+                    {{ __('focus.timer.focus_header', ['round' => $round, 'rounds' => $rounds]) }}
                 @elseif ($timer['type'] === 'break')
-                    Descanso {{ $breakIsLong ? 'largo' : 'corto' }}
+                    {{ $breakIsLong ? __('focus.timer.break_long') : __('focus.timer.break_short') }}
                 @else
-                    Enfoque
+                    {{ __('focus.timer.focus') }}
                 @endif
             </span>
-            <span class="fmb-timer-pct">{{ $progress?->percent() ?? 0 }}% total</span>
+            <span class="fmb-timer-pct">{{ __('focus.timer.total', ['percent' => $progress?->percent() ?? 0]) }}</span>
         </div>
 
         @if ($timer['mode'] === 'running')
@@ -31,42 +33,42 @@
 
             @if ($timer['type'] === 'break')
                 <div class="fmb-timer-step">
-                    Ronda {{ $round }}/{{ $rounds }} · agua, estirar, mirar lejos.
+                    {{ __('focus.timer.break_step', ['round' => $round, 'rounds' => $rounds]) }}
                 </div>
-                <button type="button" class="fmb-timer-stop" wire:click="skipBreak">Saltar descanso</button>
+                <button type="button" class="fmb-timer-stop" wire:click="skipBreak">{{ __('focus.timer.skip_break') }}</button>
             @else
-                <div class="fmb-timer-step">{{ $timerItem?->title ?? 'Sin paso actual' }}</div>
-                <button type="button" class="fmb-timer-stop" wire:click="stopTimer">Parar</button>
+                <div class="fmb-timer-step">{{ $timerItem?->title ?? __('focus.common.no_step') }}</div>
+                <button type="button" class="fmb-timer-stop" wire:click="stopTimer">{{ __('focus.timer.stop') }}</button>
             @endif
         @elseif ($timer['mode'] === 'over' && $timer['type'] === 'break')
             <div class="fmb-timer-over">
-                <strong>Descanso terminado.</strong>
-                <p>Ronda {{ $round }}/{{ $rounds }}. ¿Empezamos otro bloque?</p>
+                <strong>{{ __('focus.timer.break_over') }}</strong>
+                <p>{{ __('focus.timer.break_over_round', ['round' => $round, 'rounds' => $rounds]) }}</p>
                 <div class="fmb-timer-actions">
-                    <button type="button" class="fmb-timer-primary" wire:click="startNextFocus">Empezar enfoque</button>
-                    <button type="button" wire:click="skipBreak">Saltar</button>
+                    <button type="button" class="fmb-timer-primary" wire:click="startNextFocus">{{ __('focus.timer.start_focus') }}</button>
+                    <button type="button" wire:click="skipBreak">{{ __('focus.timer.skip') }}</button>
                 </div>
             </div>
         @elseif ($timer['mode'] === 'over')
             <div class="fmb-timer-over">
-                <strong>Tiempo cumplido.</strong>
-                <p>Levántate, agua, 5 minutos. Ronda {{ $round }}/{{ $rounds }}.</p>
+                <strong>{{ __('focus.timer.over') }}</strong>
+                <p>{{ __('focus.timer.over_help', ['round' => $round, 'rounds' => $rounds]) }}</p>
                 <div class="fmb-timer-actions">
-                    <button type="button" class="fmb-timer-primary" wire:click="timerDone">Sí, hecho</button>
-                    <button type="button" wire:click="extendTimer">10 min más</button>
-                    <button type="button" wire:click="restNow">Descansar</button>
+                    <button type="button" class="fmb-timer-primary" wire:click="timerDone">{{ __('focus.timer.yes_done') }}</button>
+                    <button type="button" wire:click="extendTimer">{{ __('focus.timer.more_10') }}</button>
+                    <button type="button" wire:click="restNow">{{ __('focus.timer.rest') }}</button>
                 </div>
             </div>
         @else
-            <div class="fmb-timer-idle-label">Empieza un bloque</div>
+            <div class="fmb-timer-idle-label">{{ __('focus.timer.start_block') }}</div>
             <div class="fmb-timer-blocks">
                 @foreach ($blocks as $minutes)
                     <button type="button" class="fmb-timer-block {{ $loop->index === 1 ? 'is-primary' : '' }}" wire:click="startTimer({{ $minutes }})">
-                        {{ $minutes }} min
+                        {{ __('focus.timer.minutes', ['minutes' => $minutes]) }}
                     </button>
                 @endforeach
             </div>
-            <div class="fmb-timer-step">{{ $timerItem?->title ?? 'Sin paso actual' }}</div>
+            <div class="fmb-timer-step">{{ $timerItem?->title ?? __('focus.common.no_step') }}</div>
         @endif
     </div>
 </aside>

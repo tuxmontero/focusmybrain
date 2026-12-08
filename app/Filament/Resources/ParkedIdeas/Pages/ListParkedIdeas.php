@@ -13,7 +13,7 @@ class ListParkedIdeas extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Añadir idea'),
+            CreateAction::make()->label(__('admin.parked.add')),
         ];
     }
 }

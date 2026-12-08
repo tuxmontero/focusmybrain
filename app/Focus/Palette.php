@@ -24,7 +24,7 @@ final class Palette
     public static function options(): array
     {
         return collect(self::COLORS)
-            ->map(fn (array $color): string => $color['name'])
+            ->map(fn (array $color, string $key): string => __('admin.colors.'.$key))
             ->all();
     }
 
@@ -57,7 +57,7 @@ final class Palette
     {
         $key = self::normalize($key);
 
-        return $key === null ? 'Neutro' : self::COLORS[$key]['name'];
+        return $key === null ? __('admin.colors.neutral') : __('admin.colors.'.$key);
     }
 
     public static function tint(?string $key): string

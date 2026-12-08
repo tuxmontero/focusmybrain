@@ -24,47 +24,47 @@ class ParkedIdeasTable
         return $table
             ->columns([
                 TextColumn::make('text')
-                    ->label('Idea')
+                    ->label(__('admin.parked.text'))
                     ->wrap()
                     ->limit(160)
                     ->searchable(),
                 TextColumn::make('resolved_at')
-                    ->label('Estado')
+                    ->label(__('admin.parked.state'))
                     ->badge()
-                    ->formatStateUsing(fn (?\DateTimeInterface $state): string => $state === null ? 'Pendiente' : 'Descartada')
+                    ->formatStateUsing(fn (?\DateTimeInterface $state): string => $state === null ? __('admin.parked.pending') : __('admin.parked.discarded'))
                     ->color(fn (?\DateTimeInterface $state): string => $state === null ? 'warning' : 'gray'),
                 TextColumn::make('created_at')
-                    ->label('Estacionada')
+                    ->label(__('admin.parked.parked_at'))
                     ->since()
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
                 TernaryFilter::make('resolved_at')
-                    ->label('Estado')
-                    ->trueLabel('Descartadas')
-                    ->falseLabel('Pendientes'),
+                    ->label(__('admin.parked.filter'))
+                    ->trueLabel(__('admin.parked.discarded_filter'))
+                    ->falseLabel(__('admin.parked.pending_filter')),
             ])
             ->recordActions([
                 Action::make('move')
-                    ->label('Mover al roadmap')
+                    ->label(__('admin.parked.move'))
                     ->icon(Heroicon::OutlinedArrowRightCircle)
                     ->visible(fn (ParkedIdea $record): bool => $record->resolved_at === null)
                     ->requiresConfirmation()
-                    ->modalHeading('Mover a la fase actual')
-                    ->modalDescription('La idea se añadirá como paso nuevo al final de la fase en la que estás ahora.')
+                    ->modalHeading(__('admin.parked.move_heading'))
+                    ->modalDescription(__('admin.parked.move_description'))
                     ->action(function (ParkedIdea $record, Component $livewire): void {
                         try {
                             $item = app(ParkedIdeaService::class)->moveToRoadmap($record);
 
                             Notification::make()
-                                ->title('Idea añadida al roadmap')
-                                ->body("Ahora forma parte de «{$item->title}».")
+                                ->title(__('admin.parked.moved'))
+                                ->body(__('admin.parked.moved_body', ['title' => $item->title]))
                                 ->success()
                                 ->send();
                         } catch (RuntimeException $exception) {
                             Notification::make()
-                                ->title('No se pudo mover la idea')
+                                ->title(__('admin.parked.cannot_move'))
                                 ->body($exception->getMessage())
                                 ->danger()
                                 ->send();
@@ -73,18 +73,18 @@ class ParkedIdeasTable
                         $livewire->resetTable();
                     }),
                 Action::make('discard')
-                    ->label('Descartar')
+                    ->label(__('admin.parked.discard'))
                     ->icon(Heroicon::OutlinedArchiveBoxXMark)
                     ->color('gray')
                     ->visible(fn (ParkedIdea $record): bool => $record->resolved_at === null)
                     ->requiresConfirmation()
-                    ->modalHeading('Descartar idea')
-                    ->modalDescription('Dejará de aparecer como pendiente, pero no se borrará.')
+                    ->modalHeading(__('admin.parked.discard_heading'))
+                    ->modalDescription(__('admin.parked.discard_description'))
                     ->action(function (ParkedIdea $record, Component $livewire): void {
                         app(ParkedIdeaService::class)->discard($record);
 
                         Notification::make()
-                            ->title('Idea descartada')
+                            ->title(__('admin.parked.discarded_notice'))
                             ->success()
                             ->send();
 
