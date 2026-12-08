@@ -1,0 +1,263 @@
+{
+  "title": "Kubernetes · roadmap.sh",
+  "color": "4",
+  "items": [
+    {
+      "text": "Introducción",
+      "c": 1,
+      "children": [
+        {
+          "text": "Overview de Kubernetes"
+        },
+        {
+          "text": "¿Por qué usar Kubernetes?"
+        },
+        {
+          "text": "Conceptos y terminología clave"
+        },
+        {
+          "text": "Alternativas a Kubernetes"
+        }
+      ]
+    },
+    {
+      "text": "Contenedores",
+      "c": 3,
+      "children": [
+        {
+          "text": "Containers: imágenes, runtimes y registros"
+        }
+      ]
+    },
+    {
+      "text": "Puesta en marcha",
+      "c": 4,
+      "children": [
+        {
+          "text": "Desplegar tu primera aplicación"
+        },
+        {
+          "text": "Elegir un proveedor gestionado"
+        },
+        {
+          "text": "Instalar un clúster local"
+        }
+      ]
+    },
+    {
+      "text": "Aplicaciones",
+      "c": 2,
+      "children": [
+        {
+          "text": "Pods"
+        },
+        {
+          "text": "ReplicaSets"
+        },
+        {
+          "text": "Deployments"
+        },
+        {
+          "text": "StatefulSets"
+        },
+        {
+          "text": "Jobs"
+        }
+      ]
+    },
+    {
+      "text": "Servicios y redes",
+      "c": 3,
+      "children": [
+        {
+          "text": "Services y acceso externo"
+        },
+        {
+          "text": "Load Balancing"
+        },
+        {
+          "text": "Networking y comunicación Pod a Pod"
+        },
+        {
+          "text": "Gateway API"
+        }
+      ]
+    },
+    {
+      "text": "Configuración",
+      "c": 5,
+      "children": [
+        {
+          "text": "ConfigMaps: configurar Pods"
+        },
+        {
+          "text": "Secrets para datos sensibles"
+        }
+      ]
+    },
+    {
+      "text": "Recursos",
+      "c": 1,
+      "children": [
+        {
+          "text": "Requests y limits de recursos"
+        },
+        {
+          "text": "Quotas por namespace"
+        },
+        {
+          "text": "Monitorizar y optimizar el uso de recursos"
+        }
+      ]
+    },
+    {
+      "text": "Seguridad",
+      "c": 6,
+      "children": [
+        {
+          "text": "Role Based Access Control (RBAC)"
+        },
+        {
+          "text": "Network Security"
+        },
+        {
+          "text": "Seguridad de contenedores y Pods"
+        }
+      ]
+    },
+    {
+      "text": "Observabilidad",
+      "c": 4,
+      "children": [
+        {
+          "text": "Logs"
+        },
+        {
+          "text": "Métricas"
+        },
+        {
+          "text": "Traces"
+        },
+        {
+          "text": "Resource Health"
+        },
+        {
+          "text": "Motores de observabilidad"
+        }
+      ]
+    },
+    {
+      "text": "Autoscaling",
+      "c": 2,
+      "children": [
+        {
+          "text": "Horizontal Pod Autoscaler (HPA)"
+        },
+        {
+          "text": "Vertical Pod Autoscaler (VPA)"
+        },
+        {
+          "text": "Cluster Autoscaling"
+        }
+      ]
+    },
+    {
+      "text": "Scheduling",
+      "c": 5,
+      "children": [
+        {
+          "text": "Fundamentos de scheduling"
+        },
+        {
+          "text": "Taints y tolerations"
+        },
+        {
+          "text": "Topology Spread Constraints"
+        },
+        {
+          "text": "Prioridades de Pods"
+        },
+        {
+          "text": "Evictions"
+        }
+      ]
+    },
+    {
+      "text": "Almacenamiento",
+      "c": 3,
+      "children": [
+        {
+          "text": "Storage and Volumes"
+        },
+        {
+          "text": "CSI Drivers"
+        },
+        {
+          "text": "Aplicaciones con estado"
+        }
+      ]
+    },
+    {
+      "text": "Patrones de despliegue",
+      "c": 2,
+      "children": [
+        {
+          "text": "Integración CI/CD"
+        },
+        {
+          "text": "GitOps"
+        },
+        {
+          "text": "Helm Charts"
+        },
+        {
+          "text": "Canary deployments"
+        },
+        {
+          "text": "Rolling updates y rollbacks"
+        },
+        {
+          "text": "Blue-Green deployments"
+        }
+      ]
+    },
+    {
+      "text": "Temas avanzados",
+      "c": 5,
+      "children": [
+        {
+          "text": "Crear controladores personalizados"
+        },
+        {
+          "text": "Schedulers y extenders personalizados"
+        },
+        {
+          "text": "Custom Resource Definitions (CRDs)"
+        },
+        {
+          "text": "Extensiones y APIs de Kubernetes"
+        }
+      ]
+    },
+    {
+      "text": "Operación del clúster",
+      "c": 6,
+      "children": [
+        {
+          "text": "¿Deberías gestionar tu propio clúster?"
+        },
+        {
+          "text": "Instalar el control plane"
+        },
+        {
+          "text": "Añadir y gestionar worker nodes"
+        },
+        {
+          "text": "Gestión multi-clúster"
+        }
+      ]
+    }
+  ],
+  "parking": [],
+  "source": "https://roadmap.sh/kubernetes"
+}
